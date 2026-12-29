@@ -132,6 +132,15 @@ if (eventName === 'pull_request' || event.pull_request) {
   const pr = event.pull_request || {};
   checkCommitSubject(pr.title || '', 'PR 标题');
 
+  // 分支名：拼音前缀-序号（docs/分支命名.md；bots 除外）
+  const BRANCH_RE = /^(XZ|XF|CG|WD|CS|YH|GJ|CI|GS|ZX|GH)-[1-9]\d*$/;
+  const ref = pr.head?.ref || '';
+  if (ref && !/^(dependabot|renovate)\//.test(ref) && !BRANCH_RE.test(ref)) {
+    errors.push(
+      `PR 来源分支名「${ref}」不符合规范：应为「拼音前缀-序号」（如 XZ-1、XF-2、WD-1），前缀取值 XZ/XF/CG/WD/CS/YH/GJ/CI/GS/ZX/GH，见 docs/分支命名.md`,
+    );
+  }
+
   const body = pr.body || '';
   if (!body.trim()) {
     errors.push('PR 描述为空：须按 .github/pull_request_template.md 填写（含 T-xxx 与 FR/US 关联、验证命令与结果）');

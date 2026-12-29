@@ -1,0 +1,29 @@
+{
+  // 规则取舍依据：docs/04-process/development-process.md §10
+  // 关闭原因：中文技术文档表格宽、长行多（MD013/MD060）；既有文档用粗体作小标题与紧凑列表（MD036/MD032/MD022/MD029）；
+  // 模板占位行保留一个行尾空格（MD009，行尾空白改由 review 任务按 diff 检查）；其余关闭项为兼容中文排版习惯。
+  "config": {
+    "default": true,
+    "MD009": false,
+    "MD013": false,
+    "MD022": false,
+    "MD024": { "siblings_only": true },
+    "MD025": { "front_matter_title": "" },
+    "MD028": false,
+    "MD029": false,
+    "MD032": false,
+    "MD033": false,
+    "MD034": false,
+    "MD036": false,
+    "MD041": false,
+    "MD060": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/target/**",
+    "**/CHANGELOG.md"
+  ],
+  "gitignore": true
+}

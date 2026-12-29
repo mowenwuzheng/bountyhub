@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "21"
+
+jobs:
+  review:
+    name: review（提交规范 / PR 审核）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: 校验提交信息、PR 描述与规模、diff 空白
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_PATH: ${{ github.event_path }}
+        run: node scripts/ci/review.mjs
+
+  docs:
+    name: docs（Markdown / 仓库卫生）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: markdownlint
+        run: npx --yes markdownlint-cli2@0.25.0
+      - name: 仓库卫生检查（围栏/冲突标记/禁止路径/大文件/密钥特征）
+        run: node scripts/ci/check-docs.mjs
+
+  backend:
+    name: backend（Java 21 / Maven）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 探测后端工程
+        id: detect
+        shell: bash
+        run: |
+          if [ -f backend/pom.xml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Setup Java
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: mvn verify（编译 + 单测 + 集成 + ArchUnit）
+        if: steps.detect.outputs.present == 'true'
+        working-directory: backend
+        shell: bash
+        run: |
+          if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
+          "$MVN" -B -ntp verify
+      - name: 未检测到后端工程（跳过）
+        if: steps.detect.outputs.present != 'true'
+        run: echo "backend/pom.xml 不存在：后端检查在 G4 代码落地后自动生效（docs/04-process/development-process.md §10.1）。" >> "$GITHUB_STEP_SUMMARY"
+
+  frontend:
+    name: frontend（Node 22 / lint·type·test·build）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 探测前端工程
+        id: detect
+        shell: bash
+        run: |
+          if [ -f frontend/package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Setup Node
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: ${{ hashFiles('frontend/package-lock.json') != '' && 'npm' || '' }}
+          cache-dependency-path: frontend/package-lock.json
+      - name: 安装依赖并执行 lint / 类型检查 / 单测 / 构建
+        if: steps.detect.outputs.present == 'true'
+        working-directory: frontend
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            echo "::warning::frontend/package-lock.json 不存在，临时退化为 npm install；提交锁文件后恢复 npm ci"
+            npm install --no-audit --no-fund
+          fi
+          npm run --if-present lint
+          npm run --if-present format:check
+          npm run --if-present type-check
+          npm run --if-present test:unit -- --run
+          npm run --if-present build
+      - name: 未检测到前端工程（跳过）
+        if: steps.detect.outputs.present != 'true'
+        run: echo "frontend/package.json 不存在：前端检查在 G4 代码落地后自动生效（docs/04-process/development-process.md §10.1）。" >> "$GITHUB_STEP_SUMMARY"
+
+  ci-required:
+    name: ci-required
+    if: always()
+    needs: [review, docs, backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 汇总必要检查结果
+        shell: bash
+        run: |
+          echo "review=${{ needs.review.result }} docs=${{ needs.docs.result }} backend=${{ needs.backend.result }} frontend=${{ needs.frontend.result }}"
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "::error::必要检查失败或被取消，ci-required 不通过"
+            exit 1
+          fi
+          echo "全部必要检查通过或按条件跳过"

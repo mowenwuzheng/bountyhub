@@ -1,7 +1,8 @@
 <!--
+分支名须为「拼音前缀-序号」（如 XZ-1 新增、XF-2 修复、WD-1 文档），并已在 docs/分支命名.md 登记；CI 会校验。
 PR 标题须符合 Conventional Commits（docs/04-process/development-process.md §6），例如：feat(delivery): 交付提交支持 0–5 个附件
 合并方式统一为 Squash Merge，PR 标题即最终提交标题。
-CI 会校验：标题与每个提交的格式 / 描述中的 T-xxx / 有效 diff ≤ 400 行（超限需加 size:exception 标签并说明）/ 新增空白错误 / markdownlint / 仓库卫生。
+CI 会校验：分支名 / 标题与每个提交的格式 / 描述中的 T-xxx / 有效 diff ≤ 400 行（超限需加 size:exception 标签并说明）/ 新增空白错误 / markdownlint / 仓库卫生。
 -->
 
 ## 摘要

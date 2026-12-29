@@ -36,10 +36,12 @@
 | T-004 | G2 架构与领域设计（上下文、领域模型、ADR、接口契约、任务拆分；含附件存储端口与访问控制设计，含仲裁员只读下载权限、0–5 可选附件与预留充值扩展位） | Architect | P0 | L | T-003 | `done` | 0 | `context-map.md`、`domain-model.md`、`ARCHITECTURE.md`、`contracts/api-contract.md`（57 端点/49 错误码/10 枚举）、`task-breakdown.md`、`ADR/ADR-0001~0010`；交接 H-004 |
 | T-005 | G2 页面流程与 UI 规范（含可选附件上传/暂存/下载、0 附件提交、仲裁员只读视图与权限失效提示、四态） | UI/UX Designer | P1 | M | T-003 | `done` | 0 | `docs/02-design/page-flow.md`（23 路由/4 流程图/UX-Q1~Q4）、`design-tokens.md`、`ui-spec.md`（20 页面章节覆盖 23 路由 + 走查清单）；交接 H-005 |
 | T-006 | G3 表结构与迁移方案（文档，含交付附件表、清理任务与后续充值流水类型扩展说明） | DBA | P1 | M | T-004 | `todo`（等待开始） | 0 | 等待开始：T-004 已完成；G3 及后续换另一个 AI 处理（R-006），由接手方启动；前置建议先确认 D-15~D-20（代码实现不在本轮范围） |
+| T-007 | 拼音分支命名规范落地：`WD-1` 分支 + `docs/分支命名.md`（规则/编号水位/登记表/问题记录）+ CI 分支名校验 + 流程文档 §5.2 修订 | Orchestrator | P1 | S | T-001 | `done` | 0 | `docs/分支命名.md`；`docs/04-process/development-process.md` v1.2 §5.2/§5.2.1；`scripts/ci/review.mjs` 分支名校验；PR 见握手后回填 |
 
 > 代码实现类任务（后端骨架、前端骨架、Compose、业务切片）本轮不创建；由接手 G4 的新 AI 在确认设计后建卡。
 > T-004/T-005 只产出 Markdown 文档；R-003 明确 OpenAPI YAML / `design-tokens.json` 等非 md 产物不在本轮范围，已以 Markdown 承载并保留无损转写路径。
-> 开发流程规定（工程规范：分支/提交/PR 评审/编码/测试/CI/缺陷/发布/变更，G3–G6 接手方必读）：`docs/04-process/development-process.md`（v1.1，2026-12-29）。
+> 开发流程规定（工程规范：分支/提交/PR 评审/编码/测试/CI/缺陷/发布/变更，G3–G6 接手方必读）：`docs/04-process/development-process.md`（v1.2，2026-12-30）。
+> 分支命名与登记（**2026-12-30 起改用拼音前缀+序号**：新增 `XZ-1`、修复 `XF-1`、文档 `WD-1`…；每次开分支与解决问题后必须更新）：`docs/分支命名.md`。
 > 仓库与自动门禁：`https://github.com/mowenwuzheng/bountyhub`（public）。`main` 受 Rulesets `protect-main` 保护：必须经 PR 合并、必需检查 `ci-required` 通过（strict）、仅允许 Squash、禁止直接 push；流水线 `.github/workflows/ci.yml` 含 `review` / `docs` / `backend` / `frontend` / `ci-required`，本地等价命令与规则见开发流程规定 §10.4。
 
 ## 4. 阻塞项

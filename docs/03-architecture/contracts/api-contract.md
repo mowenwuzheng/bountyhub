@@ -17,7 +17,7 @@
 | Base Path | `/api/v1`；请求/响应 `application/json; charset=UTF-8`（上传为 `multipart/form-data`，下载为二进制流） |
 | 命名 | JSON 字段 `camelCase`；枚举值为 `UPPER_SNAKE_CASE` 字符串；路径参数为正整数 ID |
 | 认证 | `Authorization: Bearer <JWT>`；未登录或令牌无效返回 401（公开接口可匿名访问） |
-| 成功响应 | HTTP 2xx + `{ "code": "OK", "data": <payload|null>, "traceId": "<string>" }`；创建成功使用 **201**，其余 **200**；不使用 204 |
+| 成功响应 | HTTP 2xx + `{ "code": "OK", "data": <payload 或 null>, "traceId": "<string>" }`；创建成功使用 **201**，其余 **200**；不使用 204 |
 | 失败响应 | HTTP 4xx/5xx + `{ "code": "<ERROR_CODE>", "message": "<中文提示>", "fieldErrors"?: [{"field":"<camelCase 字段>","message":"<原因>"}], "traceId": "<string>" }`；响应头 `X-Trace-Id` 同值 |
 | 分页请求 | `page`（默认 1，≥1 整数）、`size`（默认 10，1–50；越界 → 400 `VALIDATION_FAILED`） |
 | 分页响应 | `data = { "items": [...], "page": 1, "size": 10, "total": 0 }` |

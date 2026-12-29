@@ -125,7 +125,7 @@ DeliveryController.submit
 | 投递语义 | **至少一次**；处理者以业务幂等键/唯一约束实现幂等（重复投递不重复加分、不重复通知） |
 | 重试与退避 | 处理异常：`retry_count+1`、`available_at = now + backoff(retry)`（5s → 10s → 20s → … 上限 5 分钟）；`retry_count ≥ 10` → `FAILED` 并记 ERROR 日志（含 `event_id`/`event_type`）；管理员可 `POST /api/v1/admin/jobs/outbox-redispatch` 将 `FAILED` 复位为 `PENDING` |
 | 用户可见延迟 | 通知/信誉/完成数在目标 ≤ 5 秒内一致（默认轮询 1 秒）；悬赏/账本/交付状态同事务即时一致 |
-| Outbox 表字段 | `id, event_id(uuid, unique), event_type, aggregate_type, aggregate_id, payload(json), occurred_at, status(PENDING|PUBLISHED|FAILED), retry_count, available_at, created_at, published_at, last_error` |
+| Outbox 表字段 | `id, event_id(uuid, unique), event_type, aggregate_type, aggregate_id, payload(json), occurred_at, status(PENDING/PUBLISHED/FAILED), retry_count, available_at, created_at, published_at, last_error` |
 | 分发实现约束 | `OutboxDispatcher` 位于 `shared.event`，只依赖 `OutboxEventHandler` 接口；单个事件逐个 handler 调用，任一失败则不置 `PUBLISHED`（已成功的 handler 幂等，重投安全） |
 
 ---
@@ -260,7 +260,7 @@ frontend/src/
 | D-17 | 认证为 **Spring Security + JWT（24h、仅 userId、每请求查库）**，无刷新令牌与登出接口 | ADR-0004；安全与实现复杂度折中 |
 | D-18 | 新增 **3 个管理员手动触发端点**（`/api/v1/admin/jobs/bounty-scan`、`/attachment-cleanup`、`/outbox-redispatch`）与 `app.clock.override-now` 时钟覆盖开关（演示/测试 profile 使用） | ADR-0009；用于可复现演示超时处理与补偿投递，默认关闭时钟覆盖 |
 | D-19 | 接口统一使用**响应包装 + 业务错误码字符串**，错误码表以 `contracts/api-contract.md` §3 为准 | ADR-0005；前端与 QA 依此断言 |
-| D-20 | 积分流水按**每账户一条**（`SETTLEMENT:{bountyId}:publisher|assignee`），`ARBITRATION_SETTLEMENT` 同理 | 需 PM 在术语表补充说明（`context-map.md` §10 N-02） |
+| D-20 | 积分流水按**每账户一条**（`SETTLEMENT:{bountyId}:publisher` 或 `:assignee`），`ARBITRATION_SETTLEMENT` 同理 | 需 PM 在术语表补充说明（`context-map.md` §10 N-02） |
 
 **风险**
 

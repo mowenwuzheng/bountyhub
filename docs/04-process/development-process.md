@@ -331,6 +331,22 @@ Refs: T-118
 - **[必须]** 主干红（main 构建或测试失败）优先级最高：立即修复或 revert 该提交；**[禁止]** 在红主干上继续合并新功能；**[禁止]** 删除/禁用测试、加 `@Disabled`、`--no-verify`、`continue-on-error` 等方式绕过门禁（紧急事项按 §12.5 登记并由用户批准）。
 - **[应当]** 并发推送时取消旧运行（`concurrency` 组），节约额度 `S12`。
 
+### 10.4 已落地流水线（2026-12-29，`.github/workflows/ci.yml`）
+
+| Job | 检查内容 | 本地等价命令 |
+|---|---|---|
+| `review`（提交规范 / PR 审核） | PR 标题与每个提交的 Conventional Commits 格式（§6）；PR 描述含 `T-xxx`；有效 diff ≤ 400 行（超出需 `size:exception` 标签并在描述说明）；`git diff --check` 空白/冲突标记 | `node scripts/ci/review.mjs`（读取 `GITHUB_EVENT_NAME`/`GITHUB_EVENT_PATH`，可喂本地事件 JSON 复现） |
+| `docs`（Markdown / 仓库卫生） | markdownlint-cli2（`.markdownlint-cli2.jsonc`）；代码围栏成对且 mermaid 非空；冲突标记；禁止入库路径；单文件 > 2 MB；密钥特征 | `npx --yes markdownlint-cli2@0.25.0`；`node scripts/ci/check-docs.mjs` |
+| `backend`（Java 21 / Maven） | 探测到 `backend/pom.xml` 时执行 `mvn -B -ntp verify`（编译+单测+集成+ArchUnit）；未探测到自动跳过并写 Step Summary | `cd backend && mvn -B verify` |
+| `frontend`（Node 22 / lint·type·test·build） | 探测到 `frontend/package.json` 时执行 `npm ci`（无锁文件时临时 `npm install` 并告警）后依次 `lint`/`format:check`/`type-check`/`test:unit -- --run`/`build`，缺失脚本自动跳过；未探测到自动跳过 | 同名 npm 命令（§10.1） |
+| `ci-required` | 聚合门禁：上游任一 `failure`/`cancelled` 即失败，`skipped` 视为通过；**唯一被分支保护要求的检查** | — |
+
+- 触发：`push` 到 `main`、指向 `main` 的 `pull_request`、`workflow_dispatch`；PR 运行时由 `concurrency` 取消旧运行。
+- 安全：顶层 `permissions: contents: read`；`uses:` 固定到完整 commit SHA——`actions/checkout` v7.0.1（`3d3c42e`）、`actions/setup-node` v7.2.0（`8fccf151`）、`actions/setup-java` v6.3.0（`d1374f8a`）；升级时同步修改 SHA 与注释里的版本号。
+- 强制门禁（GitHub Rulesets `protect-main`，目标 `refs/heads/main`、`enforcement: active`、无绕过角色）：禁止删除与强推；要求经 PR 合并；要求状态检查 `ci-required` 通过且分支与 `main` 同步（strict）；仅允许 Squash 合并；`required_approving_review_count = 0`（单人维护，加入协作者后改为 1）。
+- 效果：PR 上的 `ci-required` 失败时显示 ❌ 且**合并按钮禁用**；直接 `git push origin main` 被远端拒绝（必须先开 PR 并通过检查）；合并后 `main` 上的运行若失败，按 §10.3 立即修复或 `git revert`。
+- 计划前提：免费计划下**私有仓库不支持 Rulesets/分支保护**（API 返回 403 提示升级 Pro），本仓库已设为 **public** 以启用硬门禁；若改回私有需 GitHub Pro，否则只剩“CI 显示红但可合并”的软约束。
+
 ---
 
 ## 11. 缺陷管理
@@ -470,14 +486,14 @@ Refs: T-118
 
 ---
 
-## 16. G4 启动时必须先落地的 6 件事（承接清单，本轮不执行）
+## 16. G4 启动时必须先落地的 6 件事（承接清单，2026-12-29 已部分落地）
 
-1. `git init` 并建立 `main`；提交 `.gitignore`（覆盖 §5.6 全部排除项）。
-2. 提交 `CHANGELOG.md`（Keep a Changelog 头 + `[Unreleased]`）。
-3. 放置 PR 模板到 `.github/pull_request_template.md`（用 §7.2）。
-4. 建立 CI 流水线（§10.1 门禁表）与单一聚合 check（§10.3）；开启分支保护（若托管）。
-5. 后端骨架含 ArchUnit R1–R7 测试；前端 `lint`、`type-check`、`test:unit`、`build` 脚本可用。
-6. 建 `docs/05-qa/bug-list.md`（§11.2 字段）与 `schema.md`/迁移目录（G3 产物）。
+1. ✅ 已落地（2026-12-29）：`git init -b main`；`.gitignore` 覆盖 §5.6 全部排除项；仓库 `https://github.com/mowenwuzheng/bountyhub`（public）。
+2. ⏳ 待 G4：提交 `CHANGELOG.md`（Keep a Changelog 头 + `[Unreleased]`）。
+3. ✅ 已落地（2026-12-29）：`.github/pull_request_template.md`（按 §7.2）。
+4. ✅ 已落地（2026-12-29）：`.github/workflows/ci.yml`（§10.4、§10.1 门禁表）、唯一聚合 check `ci-required`、`main` 的 Rulesets `protect-main`（§10.4）。
+5. ⏳ 待 G4：后端骨架含 ArchUnit R1–R7 测试；前端 `lint`、`type-check`、`test:unit`、`build` 脚本可用（`backend`/`frontend` 两个 job 届时自动由“跳过”转为实际执行）。
+6. ⏳ 待 G4 / G3：建 `docs/05-qa/bug-list.md`（§11.2 字段）与 `schema.md`/迁移目录（G3 产物）。
 
 ---
 
@@ -486,3 +502,4 @@ Refs: T-118
 | 版本 | 日期 | 说明 |
 |---|---|---|
 | v1.0 | 2026-12-29 | 首版：基于公开资料检索裁剪，覆盖分支、提交、PR/评审、编码、测试、CI、缺陷、发布/版本/变更、度量与裁剪说明 |
+| v1.1 | 2026-12-29 | 新增 §10.4 已落地流水线（`.github/workflows/ci.yml`、`scripts/ci/*.mjs`、Rulesets `protect-main`、规则取舍与公开仓库前提）；§16 承接清单标注完成状态 |

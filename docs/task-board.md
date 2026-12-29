@@ -39,7 +39,8 @@
 
 > 代码实现类任务（后端骨架、前端骨架、Compose、业务切片）本轮不创建；由接手 G4 的新 AI 在确认设计后建卡。
 > T-004/T-005 只产出 Markdown 文档；R-003 明确 OpenAPI YAML / `design-tokens.json` 等非 md 产物不在本轮范围，已以 Markdown 承载并保留无损转写路径。
-> 开发流程规定（工程规范：分支/提交/PR 评审/编码/测试/CI/缺陷/发布/变更，G3–G6 接手方必读）：`docs/04-process/development-process.md`（v1.0，2026-12-29）。
+> 开发流程规定（工程规范：分支/提交/PR 评审/编码/测试/CI/缺陷/发布/变更，G3–G6 接手方必读）：`docs/04-process/development-process.md`（v1.1，2026-12-29）。
+> 仓库与自动门禁：`https://github.com/mowenwuzheng/bountyhub`（public）。`main` 受 Rulesets `protect-main` 保护：必须经 PR 合并、必需检查 `ci-required` 通过（strict）、仅允许 Squash、禁止直接 push；流水线 `.github/workflows/ci.yml` 含 `review` / `docs` / `backend` / `frontend` / `ci-required`，本地等价命令与规则见开发流程规定 §10.4。
 
 ## 4. 阻塞项
 

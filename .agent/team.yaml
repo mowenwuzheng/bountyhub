@@ -1,0 +1,80 @@
+# 机器可读的角色矩阵（与 README.md §3/§4 保持一致；冲突时以 README.md 为准）
+version: 1
+project:
+  name: TBD
+  size: M
+  frontend: Vue 3 + TypeScript + Vite + Pinia + Vue Router + Element Plus
+  backend: Java 21 + Spring Boot 3 + Maven + MySQL 8 + Flyway
+  architecture: DDD modular monolith
+  deploy: Docker Compose
+
+rules:
+  handoff_dir: docs/handoffs
+  handoff_template: .agent/templates/handoff.md
+  task_card_template: .agent/templates/task-card.md
+  max_bounces: 3
+  done_requires_qa_pass: true
+  done_writer: orchestrator
+  single_writer_per_file: true
+
+roles:
+  orchestrator:
+    prompt: .agent/roles/orchestrator.md
+    writes:
+      - docs/task-board.md
+      - docs/handoffs/index.md
+      - docs/07-delivery/final-report.md
+  product-manager:
+    prompt: .agent/roles/product-manager.md
+    writes:
+      - docs/00-inbox/project-brief.md
+      - docs/00-inbox/clarifications.md
+      - docs/01-product/**
+  ui-ux-designer:
+    prompt: .agent/roles/ui-ux-designer.md
+    writes:
+      - docs/02-design/**
+  architect:
+    prompt: .agent/roles/architect.md
+    writes:
+      - docs/03-architecture/**
+  dba:
+    prompt: .agent/roles/dba.md
+    writes:
+      - docs/04-database/**
+      - backend/src/main/resources/db/migration/**
+  backend-dev:
+    prompt: .agent/roles/backend-dev.md
+    writes:
+      - backend/**            # 排除 db/migration/** 与 backend/Dockerfile
+      - "!backend/src/main/resources/db/migration/**"
+      - "!backend/Dockerfile"
+  frontend-dev:
+    prompt: .agent/roles/frontend-dev.md
+    writes:
+      - frontend/**           # 排除 frontend/Dockerfile 与 frontend/nginx.conf
+      - "!frontend/Dockerfile"
+      - "!frontend/nginx.conf"
+  reviewer:
+    prompt: .agent/roles/reviewer.md
+    writes:
+      - docs/06-review/**
+  qa-engineer:
+    prompt: .agent/roles/qa-engineer.md
+    writes:
+      - docs/05-test/**
+      - tests/**
+  devops-engineer:
+    prompt: .agent/roles/devops-engineer.md
+    writes:
+      - docker-compose.yml
+      - .env.example
+      - .gitignore
+      - backend/Dockerfile
+      - frontend/Dockerfile
+      - frontend/nginx.conf
+      - .github/workflows/**
+      - scripts/**
+      - docs/07-delivery/deployment.md
+      - docs/07-delivery/runbook.md
+      - README.md

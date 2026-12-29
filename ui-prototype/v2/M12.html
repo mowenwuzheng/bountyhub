@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人设置 · BountyHub（B 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="b" data-page="M12">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Settings</div>
+        <h1 class="h1">个人设置</h1>
+        <p class="sub">这些信息会出现在你的公开主页与悬赏记录里，保持简洁、真实即可。</p>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 300px minmax(0,1fr); gap:24px; align-items:start">
+      <aside class="col gap-4">
+        <section class="card card--pad" style="text-align:center; padding:28px 22px">
+          <span class="avatar avatar--xl" style="margin:0 auto">林</span>
+          <div class="h2 mt-3">林小舟</div>
+          <div class="small ter">@linxz</div>
+          <div class="chips mt-3" style="justify-content:center">
+            <span class="tag tag--gray">成员</span>
+            <span class="tag tag--teal">信誉 86</span>
+          </div>
+          <p class="small muted mt-4">前端开发者，喜欢把复杂的交互做得简单。</p>
+          <a class="btn btn--secondary btn--block mt-4" href="N3.html">查看公开主页 →</a>
+        </section>
+
+        <section class="card card--pad" style="padding:18px 20px">
+          <div class="eyebrow mb-3">账号信息（只读）</div>
+          <dl class="kv" style="grid-template-columns: 76px 1fr; font-size:13px">
+            <dt>用户名</dt><dd class="mono">linxz</dd>
+            <dt>邮箱</dt><dd>linxz@example.com</dd>
+            <dt>角色</dt><dd>成员</dd>
+            <dt>信誉分</dt><dd>86</dd>
+          </dl>
+          <p class="hint mt-3">以上字段由系统维护，不可自行修改。</p>
+        </section>
+      </aside>
+
+      <section class="card">
+        <div class="card__head">
+          <h2 class="h2">基本资料</h2>
+          <span class="small ter">上次更新 2026-12-20 16:40</span>
+        </div>
+        <div class="card__body">
+          <div class="field">
+            <div class="between"><label class="label" for="b12-nick">昵称 <span class="req">*</span></label><span class="counter">3 / 30</span></div>
+            <input class="input" id="b12-nick" type="text" value="林小舟">
+            <span class="hint">1–30 字；会同步显示在顶栏、主页与历史记录中。</span>
+          </div>
+          <div class="field">
+            <div class="between"><label class="label" for="b12-bio">简介</label><span class="counter">21 / 200</span></div>
+            <textarea class="textarea" id="b12-bio" rows="3">前端开发者，喜欢把复杂的交互做得简单。</textarea>
+            <span class="hint">最多 200 字，支持换行。</span>
+          </div>
+          <div class="field">
+            <label class="label" for="b12-avatar">头像 URL <span class="opt">（可选）</span></label>
+            <input class="input" id="b12-avatar" type="url" placeholder="https://example.com/avatar.png">
+            <span class="hint">http:// 或 https:// 开头，最长 500 字符；留空则使用昵称首字头像。</span>
+          </div>
+          <div class="field">
+            <label class="label">技能标签 <span class="opt">已选 4 / 10</span></label>
+            <div class="chips">
+              <span class="chip chip--on">Vue 3</span><span class="chip chip--on">TypeScript</span><span class="chip chip--on">UI 设计</span><span class="chip chip--on">文档写作</span>
+              <span class="chip">测试</span><span class="chip">Node.js</span><span class="chip">前端工程化</span><span class="chip">代码规范</span>
+            </div>
+            <span class="hint">最多 10 个；未列出的标签请联系管理员补充。</span>
+          </div>
+        </div>
+        <div class="card__foot row row--between row--wrap">
+          <span class="small ter">未保存的修改在刷新后会丢失。</span>
+          <div class="row gap-2">
+            <button class="btn btn--ghost" type="button">重置</button>
+            <button class="btn btn--primary" type="button">保存更改</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

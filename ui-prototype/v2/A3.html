@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用户管理 · BountyHub（B 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="b" data-page="A3">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Admin · Users</div>
+        <h1 class="h1">用户管理</h1>
+        <p class="sub">128 位用户。禁用账号会立即失效其登录态；仲裁员仍有在办案件时不可撤销。</p>
+      </div>
+      <span class="tag tag--gray">仅管理员可操作</span>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 230px minmax(0,1fr); gap:24px; align-items:start">
+      <aside class="card card--pad" style="padding:18px; position:sticky; top:84px">
+        <div class="eyebrow mb-2">关键字</div>
+        <div class="input-wrap mb-4">
+          <svg class="in-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="input" type="search" placeholder="用户名 / 昵称" aria-label="关键字">
+        </div>
+        <div class="eyebrow mb-2">角色</div>
+        <div class="chips mb-4"><span class="chip chip--on">全部</span><span class="chip">成员</span><span class="chip">仲裁员</span><span class="chip">管理员</span></div>
+        <div class="eyebrow mb-2">状态</div>
+        <div class="chips mb-4"><span class="chip chip--on">全部</span><span class="chip">正常</span><span class="chip">禁用</span></div>
+        <button class="btn btn--secondary btn--sm btn--block" type="button">重置筛选</button>
+      </aside>
+
+      <div>
+        <div class="between mb-3"><span class="small ter">当前显示 6 / 128 位</span><span class="small ter">按注册时间排序</span></div>
+        <div class="grid grid--2">
+          <article class="card card--pad">
+            <div class="row gap-3">
+              <span class="avatar avatar--dark">A</span>
+              <div class="grow"><div class="strong">admin</div><div class="small ter">@admin · 管理员</div></div>
+              <span class="tag tag--green">正常</span>
+            </div>
+            <div class="small muted mt-3">admin@bountyhub.local</div>
+            <div class="between mt-4">
+              <span class="small ter">2026-11-01 注册</span>
+              <span class="btn btn--ghost btn--sm is-disabled" title="不能禁用自己">禁用</span>
+            </div>
+          </article>
+
+          <article class="card card--pad">
+            <div class="row gap-3">
+              <span class="avatar avatar--teal">林</span>
+              <div class="grow"><div class="strong">林小舟</div><div class="small ter">@linxz · 成员</div></div>
+              <span class="tag tag--green">正常</span>
+            </div>
+            <div class="small muted mt-3">linxz@example.com</div>
+            <div class="between mt-4">
+              <span class="small ter">2026-11-20 注册</span>
+              <div class="row gap-2"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">任命为仲裁员</a></div>
+            </div>
+          </article>
+
+          <article class="card card--pad">
+            <div class="row gap-3">
+              <span class="avatar">周</span>
+              <div class="grow"><div class="strong">周予安</div><div class="small ter">@zhouya · 仲裁员</div></div>
+              <span class="tag tag--green">正常</span>
+            </div>
+            <div class="small muted mt-3">zhouya@example.com</div>
+            <div class="between mt-4">
+              <span class="small ter">2026-11-05 注册</span>
+              <div class="row gap-2"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">撤销仲裁员</a></div>
+            </div>
+          </article>
+
+          <article class="card card--pad">
+            <div class="row gap-3">
+              <span class="avatar avatar--amber">陈</span>
+              <div class="grow"><div class="strong">陈砚秋</div><div class="small ter">@chenyq · 成员</div></div>
+              <span class="tag tag--green">正常</span>
+            </div>
+            <div class="small muted mt-3">chen@example.com</div>
+            <div class="between mt-4">
+              <span class="small ter">2026-11-02 注册</span>
+              <div class="row gap-2"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">任命为仲裁员</a></div>
+            </div>
+          </article>
+
+          <article class="card card--pad">
+            <div class="row gap-3">
+              <span class="avatar avatar--violet">苏</span>
+              <div class="grow"><div class="strong">苏晚晴</div><div class="small ter">@suwq · 成员</div></div>
+              <span class="tag tag--green">正常</span>
+            </div>
+            <div class="small muted mt-3">su@example.com</div>
+            <div class="between mt-4">
+              <span class="small ter">2026-11-03 注册</span>
+              <div class="row gap-2"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">任命为仲裁员</a></div>
+            </div>
+          </article>
+
+          <article class="card card--pad" style="background:var(--surface-2)">
+            <div class="row gap-3">
+              <span class="avatar avatar--amber" style="opacity:.6">顾</span>
+              <div class="grow"><div class="strong" style="color:var(--text-2)">顾明远</div><div class="small ter">@gumy · 成员</div></div>
+              <span class="tag tag--red">禁用</span>
+            </div>
+            <div class="small muted mt-3">gu@example.com</div>
+            <div class="between mt-4">
+              <span class="small ter">2026-11-12 注册</span>
+              <div class="row gap-2"><a class="link small" href="#">启用</a><a class="link small" href="#">任命为仲裁员</a></div>
+            </div>
+          </article>
+        </div>
+
+        <nav class="pagination" aria-label="分页">
+          <span>共 128 条 · 每页 10 条</span>
+          <div class="pg-list"><span class="pg is-off">‹</span><span class="pg is-on">1</span><a class="pg" href="#">2</a><a class="pg" href="#">3</a><span class="pg">…</span><a class="pg" href="#">13</a><a class="pg" href="#">›</a></div>
+        </nav>
+      </div>
+    </div>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

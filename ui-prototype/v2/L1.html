@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · BountyHub（B 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="b" data-page="L1">
+  <main class="auth-b">
+    <section class="auth-b__brand">
+      <a class="brand" href="N1.html"><span class="brand-mark">B</span>BountyHub</a>
+      <div class="auth-b__quote">
+        <div class="eyebrow" style="color:#99F6E4">开源悬赏协作平台</div>
+        <div class="big mt-3">把问题交给社区，<br>把信誉留给自己。</div>
+        <p>发布悬赏、承接交付、验收结算，或是在争议中由仲裁员按比例分账。每一步都有记录。</p>
+      </div>
+      <div class="auth-b__points">
+        <span class="auth-b__point">1000 演示积分</span>
+        <span class="auth-b__point">信誉分成长</span>
+        <span class="auth-b__point">交付全程留痕</span>
+      </div>
+    </section>
+
+    <section class="auth-b__panel">
+      <div class="auth-b__form">
+        <div class="eyebrow">Welcome back</div>
+        <h1 class="h1 mt-2">登录 BountyHub</h1>
+        <p class="sub mt-3 mb-5" style="margin-bottom:24px">继续你的悬赏与交付。还没有账号？<a class="link" href="L2.html">先注册一个</a></p>
+
+        <form onsubmit="return false" novalidate>
+          <div class="field">
+            <label class="label" for="b-login-username">用户名 <span class="req">*</span></label>
+            <input class="input" id="b-login-username" name="username" type="text" placeholder="3–20 位用户名" autocomplete="username" value="linxz">
+          </div>
+          <div class="field">
+            <div class="between">
+              <label class="label" for="b-login-password">密码 <span class="req">*</span></label>
+              <span class="small ter">区分大小写</span>
+            </div>
+            <input class="input" id="b-login-password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" value="mowen2026">
+          </div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit">登录 →</button>
+        </form>
+
+        <div class="card card--tint card--pad mt-5" style="padding:14px 16px">
+          <div class="small"><b class="strong">演示账号</b> · <span class="mono">admin</span> / <span class="mono">mowen</span>（仅本地演示，正式环境须修改）</div>
+        </div>
+        <p class="hint mt-4">登录即代表你已阅读并同意平台演示规则；虚拟积分不可充值、提现或兑换现金。</p>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

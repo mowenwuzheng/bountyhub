@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 · BountyHub（B 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="b" data-page="L2">
+  <main class="auth-b">
+    <section class="auth-b__brand" style="background:linear-gradient(160deg,#1C1917 0%,#134E4A 65%,#0F766E 100%)">
+      <a class="brand" href="N1.html"><span class="brand-mark">B</span>BountyHub</a>
+      <div class="auth-b__quote">
+        <div class="eyebrow" style="color:#99F6E4">加入 BountyHub</div>
+        <div class="big mt-3">先拿 1000 积分，<br>去承接第一单。</div>
+        <p>注册完成后你会得到 1000 演示积分与 100 信誉分，足够申请并完成一个中等规模的悬赏。</p>
+      </div>
+      <div class="auth-b__points">
+        <span class="auth-b__point">① 浏览悬赏大厅</span>
+        <span class="auth-b__point">② 提交申请说明</span>
+        <span class="auth-b__point">③ 交付并验收</span>
+      </div>
+    </section>
+
+    <section class="auth-b__panel">
+      <div class="auth-b__form">
+        <div class="eyebrow">Create account</div>
+        <h1 class="h1 mt-2">注册 BountyHub</h1>
+        <p class="sub mt-3" style="margin-bottom:22px">注册即赠 <b class="strong">1000</b> 演示积分与 <b class="strong">100</b> 信誉分（虚拟积分，不可充值 / 提现）。</p>
+
+        <form onsubmit="return false" novalidate>
+          <div class="field">
+            <label class="label" for="b-reg-username">用户名 <span class="req">*</span></label>
+            <input class="input" id="b-reg-username" name="username" type="text" placeholder="3–20 位字母、数字或下划线" autocomplete="username">
+          </div>
+          <div class="field">
+            <label class="label" for="b-reg-email">邮箱 <span class="req">*</span></label>
+            <input class="input" id="b-reg-email" name="email" type="email" placeholder="name@example.com" autocomplete="email">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="b-reg-password">密码 <span class="req">*</span></label>
+              <input class="input" id="b-reg-password" name="password" type="password" placeholder="8–32 位，含字母与数字" autocomplete="new-password">
+            </div>
+            <div class="field">
+              <label class="label" for="b-reg-confirm">确认密码 <span class="req">*</span></label>
+              <input class="input" id="b-reg-confirm" name="confirmPassword" type="password" placeholder="再次输入密码" autocomplete="new-password">
+            </div>
+          </div>
+          <div class="row gap-2 mb-4">
+            <span class="bar bar--thin grow"><i style="width:34%"></i></span>
+            <span class="hint">密码强度：弱</span>
+          </div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit">注册并登录 →</button>
+        </form>
+
+        <div class="auth-a__foot" style="margin-top:18px">已有账号？<a class="link" href="L1.html">直接登录</a></div>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

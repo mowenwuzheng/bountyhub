@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · BountyHub（A 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="a" data-page="L1">
+  <main class="auth-a">
+    <div class="auth-a__card">
+      <div class="auth-a__brand"><a class="brand" href="N1.html"><span class="brand-mark">B</span>BountyHub</a></div>
+      <section class="card card--pad">
+        <h1 class="h1 auth-a__title">登录 BountyHub</h1>
+        <p class="auth-a__sub">用积分与信誉，把每一次交付变成下一次机会</p>
+
+        <form onsubmit="return false" novalidate>
+          <div class="field">
+            <label class="label" for="login-username">用户名 <span class="req">*</span></label>
+            <input class="input" id="login-username" name="username" type="text" placeholder="请输入 3–20 位用户名" autocomplete="username" value="linxz">
+          </div>
+          <div class="field">
+            <label class="label" for="login-password">密码 <span class="req">*</span></label>
+            <input class="input" id="login-password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" value="mowen2026">
+            <span class="hint">密码区分大小写，连续输错请稍后再试。</span>
+          </div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit">登录</button>
+        </form>
+
+        <div class="auth-a__foot">还没有账号？<a class="link" href="L2.html">去注册</a></div>
+        <div class="auth-a__demo">演示账号：<code>admin</code> / <code>mowen</code>（仅本地演示）</div>
+      </section>
+      <p class="hint center mt-4">登录遇到问题？请联系管理员并附上界面右下角的 traceId。</p>
+    </div>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

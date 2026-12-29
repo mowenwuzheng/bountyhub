@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人设置 · BountyHub（A 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="a" data-page="M12">
+  <main class="page page--narrow-sm">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">我的</div>
+        <h1 class="h1">个人设置</h1>
+        <p class="sub">编辑公开资料与技能标签；账号相关的字段不可自行修改。</p>
+      </div>
+    </div>
+
+    <section class="card mb-5">
+      <div class="card__head"><h2 class="h2">基本资料</h2><span class="small ter">将展示在你的公开主页</span></div>
+      <div class="card__body">
+        <div class="row gap-4 mb-5">
+          <span class="avatar avatar--xl">林</span>
+          <div>
+            <div class="strong">头像预览</div>
+            <p class="hint mt-2">当前未设置头像 URL，使用昵称首字显示；填写下方链接后生效。</p>
+          </div>
+        </div>
+        <div class="field">
+          <div class="between"><label class="label" for="m12-nick">昵称 <span class="req">*</span></label><span class="counter">3 / 30</span></div>
+          <input class="input" id="m12-nick" type="text" value="林小舟">
+          <span class="hint">1–30 个字；修改后会同步显示在顶栏、主页与历史记录中。</span>
+        </div>
+        <div class="field">
+          <div class="between"><label class="label" for="m12-bio">简介</label><span class="counter">21 / 200</span></div>
+          <textarea class="textarea" id="m12-bio" rows="3">前端开发者，喜欢把复杂的交互做得简单。</textarea>
+          <span class="hint">最多 200 字，支持换行。</span>
+        </div>
+        <div class="field">
+          <label class="label" for="m12-avatar">头像 URL <span class="opt">（可选）</span></label>
+          <input class="input" id="m12-avatar" type="url" placeholder="https://example.com/avatar.png">
+          <span class="hint">需为 http:// 或 https:// 开头的合法链接，最长 500 字符。</span>
+        </div>
+        <div class="field">
+          <label class="label">技能标签 <span class="opt">已选 4 / 10</span></label>
+          <div class="chips">
+            <span class="chip chip--on">Vue 3</span><span class="chip chip--on">TypeScript</span><span class="chip chip--on">UI 设计</span><span class="chip chip--on">文档写作</span>
+            <span class="chip">测试</span><span class="chip">Node.js</span><span class="chip">前端工程化</span><span class="chip">代码规范</span>
+          </div>
+          <span class="hint">最多选择 10 个；未列出的标签请联系管理员补充。</span>
+        </div>
+      </div>
+      <div class="card__foot row row--between">
+        <span class="small ter">上次更新：2026-12-20 16:40</span>
+        <div class="row gap-2">
+          <button class="btn btn--secondary" type="button">重置</button>
+          <button class="btn btn--primary" type="button">保存更改</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h2 class="h2">账号信息（只读）</h2><span class="tag tag--gray">不可编辑</span></div>
+      <div class="card__body">
+        <dl class="kv">
+          <dt>用户名</dt><dd class="mono">linxz</dd>
+          <dt>邮箱</dt><dd>linxz@example.com</dd>
+          <dt>平台角色</dt><dd><span class="tag tag--gray">成员</span></dd>
+          <dt>当前信誉分</dt><dd><b class="strong">86</b></dd>
+        </dl>
+        <div class="callout mt-4">
+          <span>用户名、邮箱、角色与信誉分由系统维护，<b>不可自行修改</b>；如需变更请联系管理员。</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

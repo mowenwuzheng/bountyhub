@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 · BountyHub（A 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="a" data-page="L2">
+  <main class="auth-a">
+    <div class="auth-a__card auth-a__card--wide">
+      <div class="auth-a__brand"><a class="brand" href="N1.html"><span class="brand-mark">B</span>BountyHub</a></div>
+      <section class="card card--pad">
+        <h1 class="h1 auth-a__title">注册 BountyHub</h1>
+        <p class="auth-a__sub">注册即赠 1000 演示积分与 100 信誉分（虚拟积分，不可充值 / 提现）</p>
+
+        <form onsubmit="return false" novalidate>
+          <div class="field">
+            <label class="label" for="reg-username">用户名 <span class="req">*</span></label>
+            <input class="input" id="reg-username" name="username" type="text" placeholder="3–20 位字母、数字或下划线" autocomplete="username">
+            <span class="hint">登录后不可修改，请使用字母、数字、下划线。</span>
+          </div>
+          <div class="field">
+            <label class="label" for="reg-email">邮箱 <span class="req">*</span></label>
+            <input class="input" id="reg-email" name="email" type="email" placeholder="name@example.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <label class="label" for="reg-password">密码 <span class="req">*</span></label>
+            <input class="input" id="reg-password" name="password" type="password" placeholder="8–32 位，需同时包含字母与数字" autocomplete="new-password">
+            <span class="hint">建议使用大小写字母、数字与符号的组合。</span>
+          </div>
+          <div class="field">
+            <label class="label" for="reg-confirm">确认密码 <span class="req">*</span></label>
+            <input class="input" id="reg-confirm" name="confirmPassword" type="password" placeholder="请再次输入密码" autocomplete="new-password">
+          </div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit">注册并登录</button>
+        </form>
+
+        <div class="auth-a__foot">已有账号？<a class="link" href="L1.html">去登录</a></div>
+      </section>
+      <p class="hint center mt-4">用户名与邮箱均不可重复；注册后自动完成登录。</p>
+    </div>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

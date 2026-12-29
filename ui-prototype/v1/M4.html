@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>创建悬赏草稿 · BountyHub（A 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="a" data-page="M4">
+  <main class="page">
+    <div class="crumb"><a href="M1.html">工作台</a><span class="sep">/</span><span>发布悬赏</span></div>
+    <div class="page-head">
+      <div>
+        <h1 class="h1">创建悬赏草稿</h1>
+        <p class="sub">先把需求写清楚。保存草稿可随时回来修改，发布时才会冻结预算。</p>
+      </div>
+      <span class="tag tag--gray">草稿 · 未保存</span>
+    </div>
+
+    <div class="grid grid--side">
+      <div class="col" style="gap:20px">
+        <section class="card">
+          <div class="card__head"><h2 class="h2">基本信息</h2><span class="small ter">带 * 为必填</span></div>
+          <div class="card__body">
+            <div class="field">
+              <div class="between"><label class="label" for="m4-title">标题 <span class="req">*</span></label><span class="counter">17 / 60</span></div>
+              <input class="input" id="m4-title" type="text" value="整理前端组件命名与目录约定">
+              <span class="hint">5–60 个字，一句话说清要解决什么问题。</span>
+            </div>
+            <div class="field">
+              <div class="between"><label class="label" for="m4-desc">描述 <span class="req">*</span></label><span class="counter">69 / 2000</span></div>
+              <textarea class="textarea" id="m4-desc" rows="4">为 frontend/src/components 下的通用组件统一命名、目录结构与导出方式，补充一份可执行的约定文档与迁移检查清单。</textarea>
+              <span class="hint">20–2000 个字；写清背景、交付内容与验收标准，能减少来回沟通。</span>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="label" for="m4-cat">分类 <span class="req">*</span></label>
+                <select class="select" id="m4-cat">
+                  <option>前端开发</option><option>后端开发</option><option>UI 设计</option><option>文档写作</option><option>测试与质量</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="label">技能标签 <span class="req">*</span> <span class="opt">已选 3 / 5</span></label>
+                <div class="chips">
+                  <span class="chip chip--on">Vue 3</span><span class="chip chip--on">TypeScript</span><span class="chip chip--on">代码规范</span>
+                  <span class="chip">文档写作</span><span class="chip">前端工程化</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><h2 class="h2">规则与预算</h2></div>
+          <div class="card__body">
+            <div class="field-row field-row--3">
+              <div class="field">
+                <label class="label" for="m4-budget">预算 <span class="req">*</span></label>
+                <div class="input-group"><input class="input" id="m4-budget" type="number" value="500"><span class="addon">积分</span></div>
+                <span class="hint">50–10000 的整数；发布会冻结该积分。</span>
+              </div>
+              <div class="field">
+                <label class="label" for="m4-rep">最低信誉要求</label>
+                <input class="input" id="m4-rep" type="number" value="60">
+                <span class="hint">0–150，默认 0；低于该分数的成员无法申请。</span>
+              </div>
+              <div class="field">
+                <label class="label" for="m4-rev">修改轮次上限</label>
+                <input class="input" id="m4-rev" type="number" value="2">
+                <span class="hint">0–3，默认 2；最多可提交 3 轮交付。</span>
+              </div>
+            </div>
+            <div class="callout callout--info mt-4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+              <span>用尽修改轮次后再被驳回，将<b>终局驳回并自动进入争议仲裁</b>；请合理设置轮次上限。</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><h2 class="h2">时间窗口</h2></div>
+          <div class="card__body">
+            <div class="field-row">
+              <div class="field">
+                <label class="label" for="m4-open">招募截止时间 <span class="req">*</span></label>
+                <input class="input" id="m4-open" type="datetime-local" value="2027-01-10T18:00">
+                <span class="hint">需晚于当前时间 1 小时以上，且在 14 天以内。</span>
+              </div>
+              <div class="field">
+                <label class="label" for="m4-due">交付截止时间 <span class="req">*</span></label>
+                <input class="input" id="m4-due" type="datetime-local" value="2027-01-18T18:00">
+                <span class="hint">需晚于招募截止时间，且不超过发布后 30 天。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card a-side-card">
+          <div class="card__head"><h3 class="h3">发布摘要</h3></div>
+          <div class="card__body">
+            <dl class="kv">
+              <dt>当前状态</dt><dd><span class="tag tag--gray">草稿</span></dd>
+              <dt>悬赏预算</dt><dd><b class="strong">500 积分</b></dd>
+              <dt>发布后可用</dt><dd>750 积分 <span class="small ter">（当前 1250）</span></dd>
+              <dt>时间窗口</dt><dd><span class="tag tag--green tag--plain">校验通过</span></dd>
+              <dt>最多交付</dt><dd>3 轮（上限 2 + 1）</dd>
+            </dl>
+            <hr class="divider">
+            <p class="hint">草稿仅自己可见。发布后会冻结预算，核心字段不可再修改。</p>
+          </div>
+        </section>
+        <div class="callout mt-4">
+          <span>不确定怎么写？可以先<b>保存草稿</b>，之后在工作台「我发布的」里继续编辑。</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="card card--pad row row--between mt-6 row--wrap" style="position:sticky; bottom:16px; box-shadow:var(--shadow-lg); gap:12px">
+      <span class="small muted">草稿会自动保留未保存内容 24 小时；发布前请确认预算与时间窗口。</span>
+      <div class="row gap-2">
+        <a class="btn btn--ghost" href="M1.html">取消</a>
+        <a class="btn btn--secondary" href="M1.html">保存草稿</a>
+        <a class="btn btn--primary" href="M1.html">保存并发布</a>
+      </div>
+    </div>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

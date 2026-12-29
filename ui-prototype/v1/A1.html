@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理概览 · BountyHub（A 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="a" data-page="A1">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">管理后台</div>
+        <h1 class="h1">管理概览</h1>
+        <p class="sub">平台运营数字一览 · 数据截至 2026-12-30 09:00</p>
+      </div>
+      <div class="page-head__actions"><a class="btn btn--secondary" href="#">刷新数据</a></div>
+    </div>
+
+    <div class="grid grid--4 mb-5">
+      <div class="card stat">
+        <div class="stat__label">用户总数</div>
+        <div class="stat__value">128</div>
+        <div class="stat__hint"><span class="stat__delta stat__delta--up">↑ 12</span> 本月新增</div>
+      </div>
+      <div class="card stat">
+        <div class="stat__label">悬赏总数</div>
+        <div class="stat__value">88</div>
+        <div class="stat__hint">7 个状态 · 41 已完成</div>
+      </div>
+      <div class="card stat">
+        <div class="stat__label">争议总数</div>
+        <div class="stat__value">19</div>
+        <div class="stat__hint">待仲裁 2 · 仲裁中 2 · 已裁决 15</div>
+      </div>
+      <div class="card stat">
+        <div class="stat__label">平台冻结积分</div>
+        <div class="stat__value">18,600</div>
+        <div class="stat__hint">来自进行中 / 待验收 / 争议中的悬赏</div>
+      </div>
+    </div>
+
+    <div class="grid grid--side mb-5">
+      <section class="card">
+        <div class="card__head"><h2 class="h2">悬赏状态分布</h2><span class="small ter">共 88 条</span></div>
+        <div class="card__body">
+          <div class="stack" style="gap:14px">
+            <div>
+              <div class="between small mb-2"><span class="tag tag--gray">草稿</span><span class="mono">6</span></div>
+              <div class="bar bar--thin"><i style="width:15%"></i></div>
+            </div>
+            <div>
+              <div class="between small mb-2"><span class="tag tag--blue">招募中</span><span class="mono">17</span></div>
+              <div class="bar bar--thin"><i style="width:41%"></i></div>
+            </div>
+            <div>
+              <div class="between small mb-2"><span class="tag tag--teal">进行中</span><span class="mono">9</span></div>
+              <div class="bar bar--thin"><i style="width:22%"></i></div>
+            </div>
+            <div>
+              <div class="between small mb-2"><span class="tag tag--amber">待验收</span><span class="mono">4</span></div>
+              <div class="bar bar--thin bar--amber"><i style="width:10%"></i></div>
+            </div>
+            <div>
+              <div class="between small mb-2"><span class="tag tag--red">争议中</span><span class="mono">3</span></div>
+              <div class="bar bar--thin"><i style="width:7%; background:var(--danger)"></i></div>
+            </div>
+            <div>
+              <div class="between small mb-2"><span class="tag tag--green">已完成</span><span class="mono">41</span></div>
+              <div class="bar bar--thin"><i style="width:100%; background:var(--success)"></i></div>
+            </div>
+            <div>
+              <div class="between small mb-2"><span class="tag tag--gray">已取消</span><span class="mono">8</span></div>
+              <div class="bar bar--thin"><i style="width:20%; background:var(--text-dis)"></i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <section class="card a-side-card">
+          <div class="card__head"><h3 class="h3">争议统计</h3></div>
+          <div class="card__body">
+            <dl class="kv">
+              <dt>待仲裁</dt><dd><span class="tag tag--amber">2 件</span></dd>
+              <dt>仲裁中</dt><dd><span class="tag tag--teal">2 件</span></dd>
+              <dt>已裁决</dt><dd><span class="tag tag--green">15 件</span></dd>
+            </dl>
+            <a class="btn btn--secondary btn--sm btn--block mt-4" href="M11.html">查看仲裁队列</a>
+          </div>
+        </section>
+        <section class="card a-side-card">
+          <div class="card__head"><h3 class="h3">积分概览</h3></div>
+          <div class="card__body">
+            <dl class="kv">
+              <dt>累计赠予</dt><dd class="mono">128,000</dd>
+              <dt>平台冻结</dt><dd class="mono">18,600</dd>
+              <dt>已结算</dt><dd class="mono">109,400</dd>
+            </dl>
+            <p class="hint mt-3">冻结与赠予数据来自账本流水，仅作演示参考。</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <details class="card">
+      <summary style="cursor:pointer; padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px">
+        <span class="row gap-2"><span class="h3" style="font-size:15px">运维操作（演示 / 排障用）</span><span class="tag tag--gray">仅管理员</span></span>
+        <span class="small ter">点击展开 / 收起</span>
+      </summary>
+      <div class="card__body" style="border-top:1px solid var(--border)">
+        <p class="small muted mb-4">以下操作会立即触发后台任务，并返回受影响记录数；生产环境应谨慎使用，建议先与管理员确认。</p>
+        <div class="row row--wrap gap-3">
+          <button class="btn btn--secondary" type="button">触发悬赏到期扫描</button>
+          <button class="btn btn--secondary" type="button">触发附件清理</button>
+          <button class="btn btn--secondary" type="button">重置失败事件</button>
+        </div>
+        <p class="hint mt-3">上次执行：2026-12-30 08:00 定时扫描，取消 2 条到期悬赏，自动验收 1 条。</p>
+      </div>
+    </details>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

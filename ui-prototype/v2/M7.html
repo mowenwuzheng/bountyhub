@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>钱包与流水 · BountyHub（B 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="b" data-page="M7">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Wallet</div>
+        <h1 class="h1">钱包与流水</h1>
+        <p class="sub">每一笔积分都有来处。演示性虚拟积分，不可充值、提现或兑换现金。</p>
+      </div>
+    </div>
+
+    <div class="grid grid--3 mb-5" style="gap:16px">
+      <div class="card card--accent" style="border-radius:22px; grid-column:span 1; padding:26px">
+        <div class="eyebrow" style="color:rgba(240,253,250,.7)">可用积分</div>
+        <div style="font-size:52px; font-weight:800; line-height:1.05; letter-spacing:-.04em; margin-top:10px">1,250</div>
+        <div class="small mt-2" style="color:rgba(240,253,250,.75)">可立即用于发布新悬赏</div>
+        <div class="row gap-2 mt-4" style="flex-wrap:wrap">
+          <span class="chip" style="background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.22); color:#CCFBF1">冻结 900</span>
+          <span class="chip" style="background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.22); color:#CCFBF1">总计 2,150</span>
+        </div>
+      </div>
+      <div class="card card--pad" style="padding:24px">
+        <div class="eyebrow">冻结积分</div>
+        <div class="stat__value">900<small>积分</small></div>
+        <div class="stat__hint">2 笔进行中悬赏的预算托管</div>
+        <div class="bar mt-4"><i style="width:42%"></i></div>
+      </div>
+      <div class="card card--pad" style="padding:24px">
+        <div class="eyebrow">累计收入</div>
+        <div class="stat__value">1,300<small>积分</small></div>
+        <div class="stat__hint">来自 3 次承接结算 + 1 次仲裁分账</div>
+        <div class="bar bar--amber mt-4"><i style="width:60%"></i></div>
+      </div>
+    </div>
+
+    <div class="between row--wrap mb-4" style="gap:12px">
+      <div class="chips">
+        <span class="chip chip--on">全部流水</span><span class="chip">初始赠予</span><span class="chip">托管冻结</span>
+        <span class="chip">结算</span><span class="chip">仲裁结算</span>
+      </div>
+      <span class="small ter">共 6 条 · 按时间倒序</span>
+    </div>
+
+    <div class="card">
+      <div class="card__body" style="padding:8px 24px">
+        <div class="tl-item" style="padding-top:18px; padding-bottom:18px; padding-left:26px">
+          <span class="tl-dot tl-dot--green"></span>
+          <div class="between row--wrap">
+            <div>
+              <div class="row gap-2"><span class="tag tag--violet">仲裁结算</span><span class="strong">争议 D-2047 按裁决比例分账</span></div>
+              <div class="small muted mt-2">2026-12-27 11:05 · 变动后 1250 可用 / 900 冻结</div>
+            </div>
+            <div class="right"><div class="strong" style="font-size:18px; color:var(--success)">+150</div><div class="small ter">可用积分</div></div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-top:18px; padding-bottom:18px">
+          <span class="tl-dot tl-dot--green"></span>
+          <div class="between row--wrap">
+            <div>
+              <div class="row gap-2"><span class="tag tag--green">结算</span><span class="strong">为按钮组件补充无障碍属性</span></div>
+              <div class="small muted mt-2">2026-12-16 10:20 · 承接交付验收通过</div>
+            </div>
+            <div class="right"><div class="strong" style="font-size:18px; color:var(--success)">+600</div><div class="small ter">可用积分</div></div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-top:18px; padding-bottom:18px">
+          <span class="tl-dot tl-dot--green"></span>
+          <div class="between row--wrap">
+            <div>
+              <div class="row gap-2"><span class="tag tag--green">结算</span><span class="strong">补充 API 契约示例</span></div>
+              <div class="small muted mt-2">2026-12-12 18:05 · 承接交付验收通过</div>
+            </div>
+            <div class="right"><div class="strong" style="font-size:18px; color:var(--success)">+400</div><div class="small ter">可用积分</div></div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-top:18px; padding-bottom:18px">
+          <span class="tl-dot tl-dot--amber"></span>
+          <div class="between row--wrap">
+            <div>
+              <div class="row gap-2"><span class="tag tag--amber">托管冻结</span><span class="strong">编写接口幂等测试用例</span></div>
+              <div class="small muted mt-2">2026-12-08 09:30 · 发布悬赏，冻结预算 500</div>
+            </div>
+            <div class="right"><div class="strong" style="font-size:18px; color:var(--danger-strong)">−500</div><div class="small ter">可用积分</div></div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-top:18px; padding-bottom:18px">
+          <span class="tl-dot tl-dot--amber"></span>
+          <div class="between row--wrap">
+            <div>
+              <div class="row gap-2"><span class="tag tag--amber">托管冻结</span><span class="strong">搭建前端 Vitest 测试脚手架</span></div>
+              <div class="small muted mt-2">2026-12-02 14:12 · 发布悬赏，冻结预算 400</div>
+            </div>
+            <div class="right"><div class="strong" style="font-size:18px; color:var(--danger-strong)">−400</div><div class="small ter">可用积分</div></div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-top:18px; padding-bottom:18px">
+          <span class="tl-dot"></span>
+          <div class="between row--wrap">
+            <div>
+              <div class="row gap-2"><span class="tag tag--teal">初始赠予</span><span class="strong">欢迎加入 BountyHub</span></div>
+              <div class="small muted mt-2">2026-11-20 09:00 · 注册赠送</div>
+            </div>
+            <div class="right"><div class="strong" style="font-size:18px; color:var(--success)">+1000</div><div class="small ter">可用积分</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

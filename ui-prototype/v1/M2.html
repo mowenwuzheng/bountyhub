@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工作台 · 我申请的 · BountyHub（A 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="a" data-page="M2">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">工作台</div>
+        <h1 class="h1">我申请的</h1>
+        <p class="sub">查看你提交过的申请、申请结果与对应悬赏的进展。</p>
+      </div>
+      <div class="page-head__actions"><a class="btn btn--secondary" href="N1.html">去悬赏大厅</a></div>
+    </div>
+
+    <div class="tabs">
+      <a href="M1.html">我发布的 <span class="count">6</span></a>
+      <a class="is-active" href="M2.html">我申请的 <span class="count">5</span></a>
+      <a href="M3.html">我承接的 <span class="count">6</span></a>
+    </div>
+
+    <div class="a-list-toolbar">
+      <div class="row gap-2">
+        <select class="select" aria-label="按申请状态筛选" style="width:160px">
+          <option>全部申请状态</option><option>待处理</option><option>已入选</option><option>未入选</option><option>已关闭</option>
+        </select>
+        <span class="small ter">共 5 条</span>
+      </div>
+      <span class="small ter">申请说明与状态以服务端为准</span>
+    </div>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="min-width:240px">悬赏标题</th><th style="min-width:240px">申请说明</th><th style="width:104px">申请状态</th>
+              <th style="width:104px">悬赏状态</th><th class="num" style="width:88px">预算</th><th style="width:150px">申请时间</th><th class="right" style="width:110px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a class="cell-title" href="N2.html">为 BountyHub 设计 12 枚线性功能图标</a><span class="cell-sub">发布者 陈砚秋</span></td>
+              <td><span class="small muted">有 3 年品牌与图标设计经验，可先出一枚样稿确认风格，再交付整套 12 枚…</span></td>
+              <td><span class="tag tag--blue">待处理</span></td>
+              <td><span class="tag tag--blue">招募中</span></td>
+              <td class="num"><b>600</b></td>
+              <td class="mono small">2026-12-28 21:14</td>
+              <td><div class="actions"><a class="link small" href="N2.html">查看悬赏</a></div></td>
+            </tr>
+            <tr>
+              <td><a class="cell-title" href="N2.html">补全 BountyHub 中文使用文档与快速上手教程</a><span class="cell-sub">发布者 何知远</span></td>
+              <td><span class="small muted">长期维护开源项目文档，熟悉 VitePress，可按模块拆分写作并附截图…</span></td>
+              <td><span class="tag tag--gray">未入选</span></td>
+              <td><span class="tag tag--teal">进行中</span></td>
+              <td class="num"><b>800</b></td>
+              <td class="mono small">2026-12-27 10:02</td>
+              <td><div class="actions"><a class="link small" href="N2.html">查看悬赏</a></div></td>
+            </tr>
+            <tr>
+              <td><a class="cell-title" href="N2.html">实现悬赏到期扫描的定时任务</a><span class="cell-sub">发布者 沈青禾</span></td>
+              <td><span class="small muted">熟悉 Spring Task 与幂等设计，做过类似的到期扫描与通知补偿…</span></td>
+              <td><span class="tag tag--green">已入选</span></td>
+              <td><span class="tag tag--teal">进行中</span></td>
+              <td class="num"><b>700</b></td>
+              <td class="mono small">2026-12-26 15:30</td>
+              <td><div class="actions"><a class="link small" href="N2.html">查看悬赏</a></div></td>
+            </tr>
+            <tr>
+              <td><a class="cell-title" href="N2.html">编写 OpenAPI 契约一致性校验脚本</a><span class="cell-sub">发布者 陈砚秋</span></td>
+              <td><span class="small muted">写过 Swagger 与路由比对脚本，可以交付为 Node.js CLI 并输出报告…</span></td>
+              <td><span class="tag tag--gray">已关闭</span></td>
+              <td><span class="tag tag--gray">已取消</span></td>
+              <td class="num"><b>900</b></td>
+              <td class="mono small">2026-12-20 09:12</td>
+              <td><div class="actions"><a class="link small" href="N2.html">查看悬赏</a></div></td>
+            </tr>
+            <tr>
+              <td><a class="cell-title" href="N2.html">补充《用户故事》中的空态与异常流程验收用例</a><span class="cell-sub">发布者 苏晚晴</span></td>
+              <td><span class="small muted">做过 B 端 QA，熟悉空态 / 错误态 / 无权限的验收检查表…</span></td>
+              <td><span class="tag tag--blue">待处理</span></td>
+              <td><span class="tag tag--blue">招募中</span></td>
+              <td class="num"><b>450</b></td>
+              <td class="mono small">2026-12-29 11:40</td>
+              <td><div class="actions"><a class="link small" href="N2.html">查看悬赏</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <nav class="pagination" aria-label="分页">
+      <span>共 5 条</span>
+      <div class="pg-list"><span class="pg is-off">‹</span><span class="pg is-on">1</span><span class="pg is-off">›</span></div>
+    </nav>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

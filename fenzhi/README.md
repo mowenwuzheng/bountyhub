@@ -19,6 +19,7 @@ fenzhi/
 ├── XG/                  修改（ci/chore）分支目录
 │   ├── README.md
 │   └── XG-1.md          CI 流水线优化
+├── WD/                  文档（docs）分支目录（README.md + WD-3.md …）
 ├── 分支记录模板.md      规范化的分支记录模板（必填章节）
 ├── changes/             变更包目录：每个任务卡/切片的变更包（代码生成前创建、逐项勾选）
 │   └── README.md        命名与分工说明（模板 .agent/templates/change-package.md）

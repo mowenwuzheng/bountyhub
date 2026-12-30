@@ -2,7 +2,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 版本 | **v2.2（微服务架构基线，2026-12-30 用户确认；v2.1 升 Boot 4.2/Cloud 2026.0，v2.2 按 2026-12-30 核查结果刷新全部组件版本基线）**；v1.0 为单体冻结基线，经 ADR-0012 修订为 v2.0；v2.0 起重新冻结（见 §0） |
+| 版本 | **v2.3（微服务架构基线，2026-12-30 用户确认；v2.2 刷新组件版本基线，v2.3 前端语言定为 Vue 3 + JavaScript、不使用 TypeScript）**；v1.0 为单体冻结基线，经 ADR-0012 修订为 v2.0；v2.0 起重新冻结（见 §0） |
 | 日期 | 2026-12-29（初版）／2026-12-30（v2.0 微服务化） |
 | 任务 | T-004（G2 架构）、T-011（微服务架构修订） |
 | 输入 | `docs/01-product/PRD.md`、`user-stories.md`、`glossary.md`、`context-map.md`、`domain-model.md`、用户 2026-12-30 微服务要求 |
@@ -59,7 +59,7 @@
 | 持久化 | MyBatis-Plus + MySQL + Flyway | **MyBatis-Plus 3.5.19**（2026-11-30；3.5.18.1+ 适配 Boot 4）；**MySQL 8.4 LTS**（当前 8.4.13；8.0 已于 2026-04 EOL；可选 9.7 LTS）；**Flyway 13.x**（当前 13.15，随 Boot BOM 管理；10.x 已过时） | domain 纯 POJO，PO/Converter 在 infrastructure；每服务独立库（ADR-0002 保留） |
 | 接口文档 | springdoc-openapi（仅 local/demo 可选） | **springdoc-openapi 3.3.x**（当前 3.3.1，2026-12-23；Boot 4 用 3.x，2.x 仅适配 Boot 3） | 契约以 `contracts/api-contract.md` 为准 |
 | 测试 | JUnit + AssertJ + Mockito + ArchUnit；Testcontainers（可选） | 由 Boot 4.2 BOM 管理（JUnit 6 / Testcontainers 2 线；父 POM 锁定版本） | 每服务模块独立测试；领域单测不启 Spring |
-| 前端 | Vue 3 + TS(strict) + Vite + Vue Router + Pinia + Element Plus + Axios；Vitest + Vue Test Utils；Playwright（E2E） | **Node 24 LTS**（或 26 Active LTS；22 已进入维护期）；**Vue 3.5.x**（3.5.44，3.6 仍 RC）；**Vite 8.3.x**（8.3.4，Rolldown）；**Vue Router 5.4.x**、**Pinia 4.1.x**、**Element Plus 2.14.x**、**Vitest 5.0.x**、**Playwright 1.64.x**；TS strict（6.x，vue-tsc 适配线） | 仍只调 `/api/v1/**`（经 Nginx → 网关） |
+| 前端 | **Vue 3 + JavaScript（不使用 TypeScript）** + Vite + Vue Router + Pinia + Element Plus + Axios；Vitest + Vue Test Utils；Playwright（E2E） | **Node 24 LTS**（或 26 Active LTS；22 已进入维护期）；**Vue 3.5.x**（3.5.44，3.6 仍 RC）；**Vite 8.3.x**（8.3.4，Rolldown）；**Vue Router 5.4.x**、**Pinia 4.1.x**、**Element Plus 2.14.x**、**Vitest 5.0.x**、**Playwright 1.64.x**；ESLint + Prettier；**无 TypeScript、无 `vue-tsc`、无 `type-check`** | 仍只调 `/api/v1/**`（经 Nginx → 网关） |
 | 部署 | Docker Compose：mysql、redis、rabbitmq、nacos、sentinel-dashboard（可选）、gateway、iam、bounty、trade、support、frontend:nginx；命名卷 `bh_uploads` | — | 仅 gateway 与 frontend 暴露端口 |
 
 **依赖方向**：服务内 `interfaces → application → domain ← infrastructure`；`domain` 不依赖任何框架；服务间只经对方内网接口（`/internal/**`）或 RabbitMQ 事件（§4 R9/R10）。
@@ -103,7 +103,7 @@ bountyhub/
 ```
 
 > 现状（2026-12-30）：仓库已有 `.agent/`、`.github/`、`docs/`、`fenzhi/`、`scripts/`；`backend/`、`frontend/`、`tests/`、`deploy/` 由 G3/G4/G6 按本结构创建。
-> CI 约定：`backend/pom.xml`（聚合）、`frontend/package.json`、`tests/e2e/` 为工程探测点；单元测试文件按 `backend/**/src/test/**/*Test(s).java` 与 `frontend/**/*.(test|spec).(ts|tsx|js|jsx|mjs|cjs)` 识别（G4 需把 `run-unit-shard.mjs` 的扫描适配到多模块，见 §2.4）。
+> CI 约定：`backend/pom.xml`（聚合）、`frontend/package.json`、`tests/e2e/` 为工程探测点；单元测试文件按 `backend/**/src/test/**/*Test(s).java` 与 `frontend/**/*.(test|spec).(js|jsx|mjs|cjs)` 识别（G4 需把 `run-unit-shard.mjs` 的扫描适配到多模块，见 §2.4）。
 
 ### 2.2 后端工程结构（`backend/`）
 
@@ -192,12 +192,12 @@ backend/bh-bounty/src/test/java/com/bountyhub/
 ├── bounty/application/BountyApplicationServiceTest.java   # 用例测试：Mockito 隔离仓储/端口/Feign 客户端
 └── bounty/infrastructure/BountyRepositoryImplTest.java    # 可选：条件更新/唯一约束用 Testcontainers MySQL
 backend/bh-gateway/src/test/java/com/bountyhub/gateway/    # 路由断言、JWT 过滤器、降级响应单测
-frontend/src/                               # 与源码同目录（*.spec.ts / *.test.ts）或 __tests__
-tests/e2e/                                  # Playwright：playwright.config.ts + *.spec.ts，独立 package.json
+frontend/src/                               # 与源码同目录（*.spec.js / *.test.js）或 __tests__
+tests/e2e/                                  # Playwright：playwright.config.js + *.spec.js，独立 package.json
 tests/api/                                  # REST Assured 接口测试（QA 维护，经网关打 /api/v1）
 ```
 
-- 后端测试类名以 `Test` / `Tests` 结尾（Surefire 识别），包路径与 `main` 镜像；CI 增量识别规则为 `backend/**/src/test/**/*Test(s).java` 与 `frontend/**/*.(test|spec).(ts|tsx|js|jsx|mjs|cjs)`（`development-process.md` §10.4；`run-unit-shard.mjs` 需在 G4 前适配多模块目录）。
+- 后端测试类名以 `Test` / `Tests` 结尾（Surefire 识别），包路径与 `main` 镜像；CI 增量识别规则为 `backend/**/src/test/**/*Test(s).java` 与 `frontend/**/*.(test|spec).(js|jsx|mjs|cjs)`（`development-process.md` §10.4；`run-unit-shard.mjs` 需在 G4 前适配多模块目录）。
 - 命名约定：`XxxTest` 对应 `Xxx`；聚合行为测试放 `domain` 包，编排与事务边界测试放 `application` 包；接口/E2E 不替代领域单测（目标行覆盖 ≥ 80%，NFR-07）。
 
 ---
@@ -403,21 +403,22 @@ bh-trade  DeliverySubmissionService.submit(actor, bountyId, cmd)   @Transactiona
 
 ```text
 frontend/src/
-├── api/            # 按业务域划分的请求模块（auth.ts, bounty.ts, delivery.ts, dispute.ts, ledger.ts, notice.ts, admin.ts, reporting.ts）
+├── api/            # 按业务域划分的请求模块（auth.js, bounty.js, delivery.js, dispute.js, ledger.js, notice.js, admin.js, reporting.js）
 ├── components/     # 通用组件：StatusTag, EmptyState, ErrorState, PageHeader, UploadPanel, ConfirmDialog, RoleGate
 ├── layouts/        # PublicLayout（顶栏）、MemberLayout（侧栏+顶栏）、AdminLayout
 ├── views/          # 页面（与 docs/02-design/page-flow.md 路由一一对应）
 ├── stores/         # auth（token/user）、notice（unreadCount）、meta（categories/skillTags 缓存）
 ├── router/         # 路由表 + 守卫（requiresAuth / roles / title）
 ├── styles/         # tokens.css（落地 design-tokens.md）、base.css
-├── utils/          # http.ts（Axios 实例）、format.ts（时间/积分）、download.ts（带令牌下载）
+├── utils/          # http.js（Axios 实例）、format.js（时间/积分）、download.js（带令牌下载）
 └── mocks/          # 后端未就绪时的接口 mock（不得改契约迁就实现）
 ```
 
 - **请求层**：Axios 实例 `baseURL=/api/v1`（经 Nginx → 网关）；统一加 `Authorization: Bearer`；响应拦截器解包 `data`、错误按 `code` 映射提示并附 `traceId`；401 → 清空登录态并跳 `/login?redirect=`；404/403 按页面规范呈现；**429 读取 `Retry-After` 自动退避/提示稍后重试**；**503（`SERVICE_UNAVAILABLE`/`SERVICE_DEGRADED`）展示"服务繁忙，请稍后重试"并提供重试按钮**，不误报为"提交失败却实际成功"。
 - **最终一致处理**：提交交付、验收、裁决等跨服务推进的页面，写成功后可轮询详情/列表接口（间隔 1–2s，最多 5 次）或允许用户手动刷新，以反映 ≤5s 的最终状态（§5.2）；轮询不做无限等待。
 - **路由守卫**：`meta.requiresAuth` 未登录 → `/login?redirect=`；`meta.roles` 不含当前角色 → `/403`；页面级 404 由接口返回 `*_NOT_FOUND` 或资源禁止访问时呈现 `NotFound` 视图（不泄露存在性）。
-- **下载**：`utils/download.ts` 用 Axios `responseType: 'blob'` 带令牌请求，从 `Content-Disposition` 解析文件名后 `URL.createObjectURL` 触发 `<a download>`；**禁止**用裸 `<a href>` 指向接口（无法带 JWT）。
+- **语言**：Vue 3 + **JavaScript（ES2022+），不使用 TypeScript**：源码为 `.js` / `.vue`，**所有单文件组件的 `<script>` 部分一律使用 `<script setup>` 语法糖**（不写 `lang="ts"`；不写 `export default { setup() {} }` / 选项式 API）；**禁止** TS 类型语法（类型标注、`interface`、`enum`、`as`、`@ts-ignore` 等）；不引入 `vue-tsc`，`package.json` 不设 `type-check`；接口数据结构以 `contracts/api-contract.md` 为准，可用 JSDoc 注释辅助；ESLint + Prettier 统一风格；构建工具为 Vite 8（`vite.config.js`）。
+- **下载**：`utils/download.js` 用 Axios `responseType: 'blob'` 带令牌请求，从 `Content-Disposition` 解析文件名后 `URL.createObjectURL` 触发 `<a download>`；**禁止**用裸 `<a href>` 指向接口（无法带 JWT）。
 - **令牌存储**：`localStorage`（键 `bh_token`）；登出清空并 `router.push('/login')`（无服务端登出接口）。
 - **状态**：`auth`（token、user、roles）；`notice`（未读数，进入通知中心/轮询刷新，间隔 30s，登出/401 停止）；其余页面状态本地维护，不进全局。
 - **UI 规范**：严格按 `docs/02-design/ui-spec.md` 与 `design-tokens.md`（四态：空/加载/错误/无权限；状态标签"图标 + 文字"，不仅靠颜色）。

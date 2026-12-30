@@ -34,7 +34,7 @@ writes:
    - 对模糊口径先写 Handoff 问 PM，不自行"按实现理解"。
 3. **维护独立测试工程（`tests/**`）**：
    - `tests/api`：REST Assured + JUnit 5（独立 Maven 工程），按 BC / 用例分组，可针对环境变量中的 `BASE_URL` 运行；测试账号与数据自建或来自 DBA 提供的测试数据脚本。
-   - `tests/e2e`：Playwright + TypeScript，覆盖 P0 用户旅程（每个 P0 故事至少一条端到端路径）；选择器优先语义化角色/标签，稳定可重复。
+   - `tests/e2e`：Playwright + JavaScript（`playwright.config.js`、`*.spec.js`），覆盖 P0 用户旅程（每个 P0 故事至少一条端到端路径）；选择器优先语义化角色/标签，稳定可重复。
    - 测试之间相互隔离、可重复运行；不依赖执行顺序；不写 `Thread.sleep` 式等待；不修改业务源码与数据库生产数据。
 4. **执行与留证**：
    - 针对待测版本（记录提交/镜像标签）执行：接口测试、E2E、必要的手工探索式测试（权限、异常、UI 状态）。

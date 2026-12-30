@@ -26,7 +26,7 @@ G2 已按检索结果与项目约束选定一种并写入 `ARCHITECTURE.md`、`c
 
 | 编号 | 冻结内容 | 出处 |
 |---|---|---|
-| F1 | 架构形态与技术栈：模块化单体 + 单库 MySQL 8 + Outbox；不引入 Redis / MQ / 微服务 / CQRS / 事件溯源；Java 21 + Spring Boot 3 + MyBatis-Plus + Flyway；Vue 3 + TS strict + Vite + Element Plus + Pinia | `ARCHITECTURE.md` §1、ADR-0001/0002 |
+| F1 | 架构形态与技术栈：模块化单体 + 单库 MySQL 8 + Outbox；不引入 Redis / MQ / 微服务 / CQRS / 事件溯源；Java 21 + Spring Boot 3 + MyBatis-Plus + Flyway；Vue 3 + JavaScript（不使用 TypeScript，经用户 2026-12-30 指令更新）+ Vite + Element Plus + Pinia | `ARCHITECTURE.md` §1、ADR-0001/0002 |
 | F2 | 7 个限界上下文与只读模块：`iam`、`bounty`、`delivery`、`dispute`、`ledger`、`reputation`、`notice` + `reporting` + `scheduling`；包前缀 `com.bountyhub.<bc>`；BC 间依赖方向 | `context-map.md` §4–§5 |
 | F3 | 目录与包结构：仓库根目录、后端 DDD 目录、单 BC 四层子包、测试目录与命名 | `ARCHITECTURE.md` §2.1–§2.4 |
 | F4 | 分层依赖规则 R1–R8（含 R8 依赖反转 DIP 及登记要求） | `ARCHITECTURE.md` §4、§4.1 |

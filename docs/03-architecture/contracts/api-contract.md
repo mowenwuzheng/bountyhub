@@ -8,7 +8,7 @@
 | 日期 | 2026-12-29 |
 | 任务 | T-004 |
 | 上游 | `PRD.md` v0.3、`user-stories.md` v0.3、`glossary.md`、`context-map.md`、`domain-model.md`、`ARCHITECTURE.md` |
-| 下游 | Backend（Controller/DTO）、Frontend（`api/*.ts` 类型）、QA（接口断言）、G3（查询/筛选索引依据） |
+| 下游 | Backend（Controller/DTO）、Frontend（`api/*.js` 模块 + JSDoc 注释）、QA（接口断言）、G3（查询/筛选索引依据） |
 
 ## 1. 通用约定
 

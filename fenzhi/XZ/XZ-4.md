@@ -62,7 +62,10 @@ G4 Iteration 0 启动。T-161 规模 L（6 模块 + 网关 + Nacos/Redis/RabbitM
 
 ## 9. 提交 / PR / 合并记录
 
-无（未获用户验收确认，保持本地）。
+- 用户 2026-12-30 验收通过（原话：「后端能启动的话验收当前分支」；验收时实测 `bh-iam` 启动 `/actuator/health` 200 UP）。
+- 提交：`15bae5a` `feat(shared): 后端多模块骨架与共享内核（T-161 切片 1）`（Refs: T-161；含上轮遗留的 XZ-3 合并提交号回填）。
+- PR：[#8](https://github.com/mowenwuzheng/bountyhub/pull/8)（标签 `size:exception`：骨架结构文件不可拆分，同 PR #3/#7 先例）。
+- 合并提交：合并后回填。
 
 ## 10. 自查清单
 

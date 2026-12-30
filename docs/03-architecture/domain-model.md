@@ -356,6 +356,8 @@ stateDiagram-v2
 
 ### 7.3 跨 BC 用例编排顺序（同一本地事务，事务后写 outbox）
 
+> 微服务化后（ADR-0012 / `ARCHITECTURE.md` v2.0）：本小节"同一本地事务"仅适用于**同一服务内**的 BC 组合；跨服务流程改为同步内部接口 + Outbox/RabbitMQ 最终一致，步骤、发起服务与幂等键见 `ARCHITECTURE.md` §5.4（服务与 BC 归属见 §1.1）。
+
 ```text
 [发布悬赏] BountyCommandService.publish(actor, bountyId)
   ① 加载草稿、校验归属与前置条件（DRAFT、字段、分类启用、时间窗口）

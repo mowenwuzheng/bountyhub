@@ -91,7 +91,9 @@
 ```text
 Orchestrator 派发
    ↓
-Dev 开发（读任务卡 + 契约 + 规范 → 实现 → 单测 → 自检 → 写 Handoff）
+Dev 开工（读任务卡 + 契约 + 规范 → 在 fenzhi/changes/ 建变更包并勾完「开工前检查」）
+   ↓
+Dev 实现（按变更包分步实施，每完成一步立即勾选并附证据 → 单测 → 自检 → 写 Handoff 并引用变更包）
    ↓
 Reviewer 审查（只读）── REQUEST_CHANGES ──→ 退回 Dev（bounce +1）
    ↓ APPROVE

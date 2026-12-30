@@ -8,6 +8,11 @@
 | 说明 | 本轮**不执行**任何代码任务；G3（表结构与 Flyway，T-006）与 G4+ 均为后续轮次，由用户另行启动。本文件仅提供依赖图、owner 建议、验收标准与验证命令 |
 | 前置 | 契约冻结（`contracts/api-contract.md` 转写为 YAML 并 lint）、T-006 G3 迁移脚本就绪；后端持久化类任务依赖 T-006，前端与使能任务可先并行（mock） |
 
+> **架构变更说明（2026-12-30，ADR-0012 / `ARCHITECTURE.md` v2.0）**：后端由模块化单体改为 **Spring Cloud 微服务**（`bh-gateway` + `bh-iam` / `bh-bounty` / `bh-trade` / `bh-support`，每服务独立库 + Redis + RabbitMQ + Nacos + Sentinel）。本文件原任务卡（T-101~T-151）的功能、验收标准（AC）与需求追踪**仍然有效**，但工程结构与验证命令需按下列变更执行：
+> 1. 任务卡按服务归属迁移：`T-110/T-113/T-117/T-119(部分)` → `bh-iam`/`bh-bounty`；`T-112/T-114/T-118` → `bh-bounty`/`bh-trade`；`T-115/T-116` → `bh-trade`/`bh-support`；`T-121` 只读装配按 §1.1 下沉；测试命令改为在聚合根执行 `mvn -q -pl <module> -Dtest='...' test`。
+> 2. 跨服务一致性用例（发布冻结、提交交付、验收结算、裁决、注册初始化）的断言改为"最终一致"口径（≤5s），步骤见 `ARCHITECTURE.md` §5.4。
+> 3. 新增微服务化任务见 §9「微服务化增量任务（待 G4 前纳入正式任务卡）」；正式重排由 Orchestrator 在 G4 开工前完成并同步 `docs/task-board.md`。
+
 ## 1. 拆分原则
 
 - **垂直切片优先**：每个后端切片交付"接口 + 领域行为 + 持久化 + 领域单测 + 集成测试 + Handoff"，前端切片对应"页面 + 路由 + 四态 + 组件单测"；避免"先写完所有实体再写接口"。
@@ -139,3 +144,15 @@ flowchart LR
 - **US 覆盖**：US-01~US-27 均在后端/前端卡中被引用（US-13/26 经 T-120/T-114，US-24 经 T-117/T-147，US-25 经 T-119/T-146）。
 - **无大爆炸任务**：最大单卡为 L（抽取了领域行为+单测+集成测试+Handoff，不跨 BC）。
 - **并行安全**：同一 BC 写任务未并行；`reporting` 只读不写库；前端以 mock 先行为准，不改契约迁就实现。
+
+## 9. 微服务化增量任务（2026-12-30，ADR-0012；待 G4 前纳入正式任务卡）
+
+| 建议编号 | 任务 | Owner 建议 | 规模 | 依赖 | 验收要点 |
+|---|---|---|---|---|---|
+| T-161 | Maven 多模块骨架：聚合 POM + `bh-common`（shared 内核迁入）+ 4 服务 + 网关模块、Nacos 注册/配置、Bootstrap 配置、各服务 `application-*.yml` | Backend / DevOps | L | T-101、T-102 | 各服务可独立启动并注册 Nacos；`bh-common` 无业务依赖；ArchUnit 骨架测试就位 |
+| T-162 | Spring Cloud Gateway 网关：路由表（按契约路径到服务）、`JwtGlobalFilter`（验签 + iam 状态/角色缓存）、CORS、traceId 透传、`/internal/**` 不路由、统一错误体（429/503） | Backend | L | T-161、T-110 | 所有 `/api/v1/**` 经网关可达；无 JWT 访问受保护接口 401；降级/限流返回统一错误码 |
+| T-163 | Redis 接入：缓存（大厅/详情/分类/用户 brief/排行榜/概览，Key 规范与 TTL）、Redisson 分布式锁、幂等去重、缓存击穿保护；写后失效 | Backend | L | T-161、T-112、T-117 | 大厅读命中缓存；更新悬赏后缓存失效；锁与 DB 条件更新配合；Redis 停服时回源不崩 |
+| T-164 | RabbitMQ + Outbox：各服务 outbox 表与 `OutboxDispatcher`（MQ 投递 + 内部接口调用）、交换机/队列/DLX、消费端 `processed_events` 幂等、重投端点；跨服务流程按 §5.4 接线 | Backend | L | T-161、T-112~T-118 | 提交交付/验收/裁决/注册跨服务最终一致 ≤5s；重复投递不重复结算/通知；死信可重投 |
+| T-165 | Sentinel 流控与熔断降级：网关 `gw-flow`、服务 `flow`/`degrade`/热点规则、Feign 超时与 fallback、规则持久化 Nacos、`RATE_LIMITED`/`SERVICE_UNAVAILABLE`/`SERVICE_DEGRADED` 统一错误体 | Backend / DevOps | M | T-162、T-163 | 超阈值返回 429 + `Retry-After`；停一个下游服务时读接口降级/写接口快速失败；规则在 Nacos 生效 |
+| T-166 | 微服务 Compose 与配置：`deploy/docker-compose.yml`（mysql、redis、rabbitmq、nacos、sentinel-dashboard 可选、gateway、4 服务、frontend）、每服务独立 DB/账号与 Flyway、卷 `bh_uploads` 只挂 `bh-trade`、健康检查 | DevOps | M | T-161、T-164 | 一条 `docker compose up -d` 起全栈；仅 gateway/frontend 暴露端口；健康检查全绿 |
+| T-167 | CI 适配多模块：`plan-ci.mjs`/`run-unit-shard.mjs` 扫描 `backend/**/src/test/**`、分片按模块并行、报告合并与 E2E 经网关执行 | DevOps | M | T-161 | 6 分片覆盖全部模块测试；聚合报告完整；E2E 经 `:8080` 通过 |

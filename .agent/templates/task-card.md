@@ -12,6 +12,7 @@
 | 依赖 | T-XXX（无则写"无"） |
 | 关联需求 | FR-xx / US-xx / AC-xx |
 | 关联契约 | `docs/03-architecture/contracts/openapi.yaml#...` |
+| 变更包（开工前建） | `fenzhi/changes/T-XXX-<slug>.md`（模板 `.agent/templates/change-package.md`；规则 `development-process.md` §3.1） |
 | 当前状态 | todo |
 | bounces | 0 |
 | 分支 / 提交 |  |

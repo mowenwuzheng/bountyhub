@@ -4,7 +4,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 版本 | v0.1（G2，架构师 Agent） |
+| 版本 | v0.2（G2，架构师 Agent；2026-12-30 按 ADR-0012 增补网关/流控错误码） |
 | 日期 | 2026-12-29 |
 | 任务 | T-004 |
 | 上游 | `PRD.md` v0.3、`user-stories.md` v0.3、`glossary.md`、`context-map.md`、`domain-model.md`、`ARCHITECTURE.md` |
@@ -103,6 +103,9 @@
 | 409 | `DISPUTE_STATEMENT_LIMIT_EXCEEDED` | 追加陈述 | 该方已追加 3 条 |
 | 404 | `NOTIFICATION_NOT_FOUND` | 标记已读 | 通知不存在 |
 | 409 | `LEDGER_IDEMPOTENCY_CONFLICT` | 内部/发布 | 同幂等键但业务参数不一致（正常流程不应触发，预留对账） |
+| 429 | `RATE_LIMITED` | 网关/Sentinel 限流 | 触发路由/接口/热点参数限流；响应头带 `Retry-After`（秒）；统一错误体 |
+| 503 | `SERVICE_UNAVAILABLE` | 网关熔断 / 服务间调用 | 下游不可用或熔断；**写操作快速失败不伪装成功**，客户端携带幂等键重试 |
+| 503 | `SERVICE_DEGRADED` | 降级返回 | 读接口降级（依赖熔断/缓存不可用时）；提示稍后重试 |
 
 > 契约裁决（对齐 AC 中"以契约为准"）：① 提交交付引用非法附件（不存在/非本人/非本悬赏/已绑定/过期/已删除）→ **404 `ATTACHMENT_NOT_FOUND`**，数量 >5 → 400 `TOO_MANY_ATTACHMENTS`（`fieldErrors` 指向 `attachmentIds`）；两者均整单拒绝、无部分绑定。② 交付历史/附件下载对非授权者统一 **404**；争议详情对非授权已登录用户 **403**（AC-20-04、AC-18-06）。③ 管理员禁用自己 → 409。④ 登录：口令错误 401 `AUTH_BAD_CREDENTIALS`，口令正确但禁用 403 `AUTH_ACCOUNT_DISABLED`。
 
@@ -453,3 +456,4 @@ NotificationView   { id, type: NoticeType, title, content, link, read: bool, rea
 | 版本 | 日期 | 变更 | 依据 |
 |---|---|---|---|
 | v0.1 | 2026-12-29 | G2 初稿：57 个端点、错误码表、枚举字典、US 追踪矩阵 | T-004 / H-004 |
+| v0.2 | 2026-12-30 | 按 ADR-0012 增补网关/流控错误码 `RATE_LIMITED`(429)、`SERVICE_UNAVAILABLE`(503)、`SERVICE_DEGRADED`(503)；对外端点与请求/响应结构不变（微服务化经网关路由，契约透明） | T-011 / ADR-0012 |

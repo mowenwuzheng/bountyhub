@@ -2,7 +2,7 @@
 
 - 日期：2026-12-30
 - 分支：`WD-4`（WD / 文档，基于 `main` `afb9303`）
-- 状态：进行中（本地未提交，待用户验收）
+- 状态：已提交 PR [#9](https://github.com/mowenwuzheng/bountyhub/pull/9)（CI 通过后 Squash 合并）
 - 依据：用户 2026-12-30 指令「补全/继续刚才的一次验收」
 
 ## 1. 基本信息
@@ -59,7 +59,8 @@
 
 ## 9. 提交 / PR / 合并记录
 
-- PR：[#9](https://github.com/mowenwuzheng/bountyhub/pull/9)（待合并后回填合并提交）。
+- PR：[#9](https://github.com/mowenwuzheng/bountyhub/pull/9)（`docs: 回填 XZ-3 / XZ-4 验收收尾记录与任务状态`）。
+- 合并提交：合并后在 `main` 历史中体现（Squash）。
 
 ## 10. 自查清单
 

@@ -9,7 +9,9 @@
 - [ ] 按限界上下文分包；每个上下文内按 `interfaces / application / domain / infrastructure` 分层
 - [ ] 领域层按聚合组织（`domain/<aggregate>/...`），不是把所有 VO、所有 Event 横向堆在一个技术包里
 - [ ] 跨上下文调用只经过对方公开的应用服务接口或领域事件，不直接引用对方 Repository / Mapper / 聚合内部对象
+- [ ] **架构基线冻结（ADR-0011 / `ARCHITECTURE.md` §0）**：未触碰冻结内容（§1 技术栈、§2 目录与包结构、§4 R1–R8、§5/§7/§8/§9/§10）；若 PR 修改了这些结构，必须对应一个用户明确要求的重构任务 + 新 ADR 且状态为已确认，否则驳回
 - [ ] ArchUnit 测试存在且通过，能拦截上述越界依赖
+- [ ] 出现与上述依赖规则冲突的需求（跨 BC 成环、领域层需要技术能力）时，用接口做依赖反转：消费方在 `application.port`（或 `domain.repository`）定义接口、提供方在 `infrastructure.acl`/`storage` 实现，且在 `context-map.md` §5 登记为 `DIP 端口`；没有直接 import 对方内部类或放宽 ArchUnit 的"例外"
 
 ## B. 聚合与实体
 
@@ -63,3 +65,14 @@
 - [ ] 测试断言依据 PRD 验收标准与契约，而不是照着实现反向编写
 - [ ] 没有被 `@Disabled` 的测试、没有只 `assertNotNull` 的空壳测试
 - [ ] 交付附件用例覆盖：0 字节/超限/伪装扩展名/超长与路径穿越文件名、引用未绑定或过期附件、并发绑定同一附件、跨轮复用；越权下载（其他成员、落选申请者、ARBITER、ADMIN、游客）与 `STAGED` 附件对发布者不可见
+
+## H. 微服务与中间件（ADR-0012 / `ARCHITECTURE.md` v2.0）
+
+- [ ] 服务间只经对方 `/internal/**` 内部接口（Feign 客户端在 `infrastructure.client`）或 RabbitMQ 事件通信；没有跨服务访问他人数据库、没有跨库 SQL、没有依赖其他服务模块的类/jar（R9）
+- [ ] 业务服务不对外暴露端口、网关不写业务逻辑；内部接口校验 `X-Internal-Token` 且网关不路由 `/internal/**`（R10）
+- [ ] 跨服务写流程：本地事务先落库 + 同事务写 `outbox_events`，跨服务步骤幂等重试；没有引入 Seata/XA；写接口失败不伪装成功（返回 503 统一错误体）；跨服务测试断言按"最终一致 ≤5s"口径
+- [ ] Feign 客户端配置了连接/读取超时（默认 connect 1s / read 2–3s）、Sentinel fallback 与错误语义；读接口降级可回退缓存、写接口保守失败
+- [ ] Redis：Key 符合 `bh:<svc>:<domain>:<key>`、有 TTL 与抖动；写后失效；分布式锁不承担正确性（正确性靠 DB 条件更新/唯一约束）；Redis 里没有余额/状态/账本等事实数据
+- [ ] RabbitMQ：交换机 `bh.<domain>.exchange`、队列按消费者命名、有 DLX/重试；消费端幂等（`processed_events` 或业务幂等键）；消息带 `eventId`/`traceId`
+- [ ] Sentinel：网关 `gw-flow` 与服务 `flow`/`degrade` 规则存在且持久化到 Nacos；`RATE_LIMITED`(429，带 `Retry-After`)、`SERVICE_UNAVAILABLE`/`SERVICE_DEGRADED`(503) 走统一错误体；测试 profile 可放宽规则
+- [ ] 每服务独立 database 与账号、Flyway 迁移各自独立；`bh_uploads` 卷只挂 `bh-trade`；架构变更（服务拆分/新增中间件/新增跨服务调用）均有对应 ADR 且经用户确认，未擅自修改冻结基线

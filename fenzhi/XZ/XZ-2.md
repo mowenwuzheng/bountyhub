@@ -2,7 +2,7 @@
 
 - 日期：2026-12-30
 - 分支：`XZ-2`（基于 `main` `5780f5d`）
-- 状态：用户 2026-12-30 验收通过；PR [#4](https://github.com/mowenwuzheng/bountyhub/pull/4) 待合并
+- 状态：已合并（PR [#4](https://github.com/mowenwuzheng/bountyhub/pull/4) → `d0301ea`，Squash）
 
 ## 已完成的阶段
 

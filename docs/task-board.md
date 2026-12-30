@@ -1,7 +1,7 @@
 # 任务看板（Task Board）
 
 > 唯一进度事实源（Orchestrator 维护）。状态：`todo / in_progress / in_review / in_qa / bounced / blocked / done`。
-> 最后更新：2026-12-30 · 当前阶段：**G1 `done`；G2 `done`（仅 md 文档，待用户确认 D-15~D-20）；G3–G6 等待开始（换另一个 AI 处理，状态 `todo`）；T-008 的初始 20 页已合并 `5780f5d`（PR #3）；`XZ-2` 已完成 23 页 A/B 全量、终选混搭版、交互接通、整卡点击、成员顶栏导航、目录归位 `fenzhi/ui-prototype/` 与页面动效，**用户已于 2026-12-30 验收通过，已提交 PR [#4](https://github.com/mowenwuzheng/bountyhub/pull/4) 待合并**。**
+> 最后更新：2026-12-30 · 当前阶段：**G1 `done`；G2 `done`（仅 md 文档，待用户确认 D-15~D-20）；G3–G6 等待开始（换另一个 AI 处理，状态 `todo`）；T-008 初始 20 页已合并 `5780f5d`（PR #3），`XZ-2` 已完成并合并（PR #4 → `d0301ea`）；`XG-1` 本地进行中（CI 流水线优化：单测基线回归 + 增量 6 分片合并、依赖缓存、单测后 E2E；**未提交，待验收**）。**
 
 ## 1. 当前阶段与门禁
 
@@ -26,6 +26,10 @@
 | R-005 | G1 澄清答复与调整：Q1 演示积分/预留充值、Q2 单人承接（团队亦然）、Q4–Q6 确认、Q7 管理员 `admin`/`mowen`、Q8 中文角色称呼、Q9 接单仲裁员只读下载结案失效、Q10 附件 0–5 可选、Q11 确认 | 用户（2026-12-29） | 已完成 → PM 更新 G1 文档至 v0.3（H-003），G1 关闭 |
 | R-006 | 用户指令：完成 G2；**G3 及后续（表结构、代码、测试、部署）换另一个 AI 处理，状态改为“等待开始”**（用户 2026-12-29 澄清：不是“不由 AI 处理”，而是换一个 AI） | 用户（2026-12-29） | 已生效：G2 已收口（H-004、H-005）；G3–G6 为 `todo`（等待开始），由接手的新 AI 启动 |
 | R-008 | 用户指令：**在用户确认本次任务分支结束/验收通过之前，不提交、不推送、不开 PR、不触发 CI**；并把该规则写入开发流程与分支命名文档 | 用户（2026-12-30） | 已写入 `development-process.md` §5.2.2 / §7.1 与 `分支命名.md` §1.6 / §2，随 XZ-2 分支在用户验收后统一提交 |
+| R-013 | 用户要求检查开发流程文档：是否有"开始生成代码前必须先创建 change 包、每完成一部分就勾选一部分"的机制 | 用户（2026-12-30） | 原文档有任务卡/DoR/PR 自查/Done 门禁/分支记录，但无"变更包"机制；已新增 `development-process.md` §3.1、模板 `.agent/templates/change-package.md`、目录 `fenzhi/changes/`、工作流/任务卡/Handoff/Done 清单同步、v1.11；本地未提交 |
+| R-012 | 用户指令（2026-12-30）：后端改用微服务——网关作为后端唯一入口、加 Redis 减少并发压力、加流量熔断与降级保障高并发；用户选定：4 业务服务 + 网关、每服务独立库 + RabbitMQ + Outbox、Nacos + Sentinel、本次只出架构文档 + ADR | 用户（2026-12-30） | 已落地：`ARCHITECTURE.md` v2.0（微服务基线重新冻结）、新增 `ADR-0012`（取代 ADR-0001，修订 0004/0006/0009）、`context-map.md`/`domain-model.md`/`task-breakdown.md`/`api-contract.md`（429/503 错误码）/`development-process.md` v1.8/评审清单 §H/PRD v0.4 同步；未改任何代码；本地未提交 |
+| R-011 | 用户指令（2026-12-30）：冻结当前检索得到的 DDD 架构基线，公开资料中不同流派/差异不作为修改依据；除后续"重构代码"任务外不允许修改架构，统一以当前为准 | 用户（2026-12-30） | 已落地：`ARCHITECTURE.md` 升 v1.0 并新增 §0 冻结声明（含 §2 目录结构、§4.1 DIP R8）；新增 `ADR-0011`；`development-process.md` §4.0/§12.6/v1.7；DDD 评审清单与 `.agent/README.md` 同步；本地未提交 |
+| R-010 | 用户指令（2026-12-30）：修改 CI 流水线——单测（保证修改前基础功能无影响的基线回归 + 新功能/修改功能的增量测试）→ 端到端测试；CI 前判断依赖是否新增/变化，未变直接拉缓存、变化重新下载全部依赖；单元测试拆成 6 份并行执行并合并为一份报告；本次使用 `XG` 分支 | 用户（2026-12-30） | 进行中：`XG-1` 本地分支（未提交，待验收），改动 `.github/workflows/ci.yml`、`scripts/ci/*`、分支前缀与文档 |
 | R-009 | 用户指令（2026-12-30）：① 每个新分支及其过程/内容统一放到根目录 `fenzhi/` 下（如 `fenzhi/ui-prototype`、`fenzhi/XZ`、`fenzhi/XF`），**后续若出现 `fenzhi/` 下没有的其他需求分支目录，自行在 `fenzhi/` 下新建即可**；② 检索 CSDN/GitHub 等 UI 组件库、布局、配色与 GitHub AI 绘图/建页工具；③ 为页面增加动态可视化/动画（冒泡、从下往上渐显等，优先现有组件），HTML 能做就先做，不能做的写文档说明组件/效果映射 | 用户（2026-12-30） | 进行中：`XZ-2` 本地（1）已归位 `fenzhi/` 并写入规则 §1.7（含按需自建目录）；（2）调研见 `fenzhi/XZ/动画与UI调研.md`；（3）`final/motion.css` / `motion.js` 已实现滚动渐显、气泡、点击水波、数字滚动、进度条生长；已提交 PR [#4](https://github.com/mowenwuzheng/bountyhub/pull/4) |
 | R-007 | 用户指令：新建文件夹存放 HTML 原型；先检索 CSDN/GitHub 等公开的 UI 组件库、页面排列、配色与 AI 绘图/建站工具；为项目**每个页面**各出 2 份不同版式的 HTML 供挑选；**后续收窄：先做导航直达的初始功能页面，再要求把剩余页面两版补全** | 用户（2026-12-30） | 初始 20 页已合并（PR #3 → `5780f5d`）；M5 / M6 / M10 的 A/B 两版、终选版、交互与动效已在 `XZ-2` 本地补齐，原型目录已迁至 `fenzhi/ui-prototype/`，未提交，待用户验收 |
 
@@ -41,6 +45,9 @@
 | T-006 | G3 表结构与迁移方案（文档，含交付附件表、清理任务与后续充值流水类型扩展说明） | DBA | P1 | M | T-004 | `todo`（等待开始） | 0 | 等待开始：T-004 已完成；G3 及后续换另一个 AI 处理（R-006），由接手方启动；前置建议先确认 D-15~D-20（代码实现不在本轮范围） |
 | T-007 | 拼音分支命名规范落地：`WD-1` 分支 + `docs/分支命名.md`（规则/编号水位/登记表/问题记录）+ CI 分支名校验 + 流程文档 §5.2 修订 | Orchestrator | P1 | S | T-001 | `done` | 0 | `docs/分支命名.md`；`docs/04-process/development-process.md` v1.2 §5.2/§5.2.1；`scripts/ci/review.mjs` 分支名校验；PR 见握手后回填 |
 | T-008 | UI 原型页面（`fenzhi/ui-prototype/`：23 个路由 × 2 版式静态 HTML 全量 + 终选混搭版 `final/` + 总览 + 调研说明；检索 UI 组件库/配色/AI 工具；交互与动效接通） | UI/UX Designer | P1 | L | T-005 | `in_review` | 0 | 初始 20 页已 Squash 合并为 `5780f5d`（PR [#3](https://github.com/mowenwuzheng/bountyhub/pull/3)）；`XZ-2` 本地完成 M5/M6/M10 的 A/B 两版、终选版、`app.js` 交互、`motion.css/js` 动效、目录迁至 `fenzhi/ui-prototype/`（用户已验收，PR [#4](https://github.com/mowenwuzheng/bountyhub/pull/4)）；共 23 页 + 23 终选页 |
+| T-012 | 流程文档：新增「变更包（Change Package）」强制机制（代码生成前建包、逐项勾选留证据、PR/Handoff 引用、Done 门禁） | Orchestrator | P1 | S | T-001 | `in_review` | 0 | `development-process.md` §3/§3.1/v1.11、`.agent/templates/change-package.md`、`fenzhi/changes/README.md`、`workflow.md`、任务卡/Handoff/Done 清单；本地未提交待验收 |
+| T-011 | 微服务架构修订（ADR-0012）：4 业务服务 + 网关、每服务独立库 + Outbox/RabbitMQ、Redis、Nacos + Sentinel 熔断降级；同步 ARCHITECTURE v2.0、context-map/domain-model/task-breakdown/api-contract、CI 与流程文档 | Architect | P1 | L | T-004 | `in_review` | 0 | 产物 `docs/03-architecture/ARCHITECTURE.md` v2.0、`ADR/ADR-0012-microservices-gateway-redis-resilience.md`、关联文档；用户 2026-12-30 已选型确认；本地未提交待验收 |
+| T-010 | CI 流水线改造（单测基线回归 + 增量测试、6 分片与报告合并、依赖哈希缓存/变更全量重装、单测通过后 E2E；新增 XG 前缀校验） | DevOps Engineer | P1 | M | T-007 | `in_progress` | 0 | `XG-1` 本地分支（**未提交**，待用户验收）；产物 `.github/workflows/ci.yml`、`scripts/ci/plan-ci.mjs`、`run-unit-shard.mjs`、`merge-unit-reports.mjs`、`run-e2e.mjs`、`fenzhi/XG/XG-1.md`；临时工程验证：6 分片→合并 14 tests 通过、E2E 通过 |
 | T-009 | 流程文档修订：新增「用户验收确认前不提交/不推送/不开 PR/不触发 CI」闸门（`development-process.md` §5.2.2、§7.1、v1.3；`分支命名.md` §1.6、§2；本看板 R-008 / T-009） | Orchestrator | P1 | S | T-001 | `done` | 0 | 规则已落地；改动并入 `XZ-2` 分支 PR [#4](https://github.com/mowenwuzheng/bountyhub/pull/4)（原 `WD-2` 未单独提 PR） |
 
 > 代码实现类任务（后端骨架、前端骨架、Compose、业务切片）本轮不创建；由接手 G4 的新 AI 在确认设计后建卡。

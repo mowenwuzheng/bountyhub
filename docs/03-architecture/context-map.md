@@ -6,7 +6,7 @@
 | 日期 | 2026-12-29 |
 | 任务 | T-004 |
 | 输入 | `docs/01-product/PRD.md` v0.3、`user-stories.md` v0.3、`glossary.md` v0.3、`docs/00-inbox/role-names-zh.md`、`docs/handoffs/H-003-g1-confirmation-and-v0-3.md` |
-| 关联 | `domain-model.md`、`ARCHITECTURE.md`、`contracts/api-contract.md`、`ADR/ADR-0001…0010` |
+| 关联 | `domain-model.md`、`ARCHITECTURE.md`（v1.0 冻结基线）、`contracts/api-contract.md`、`ADR/ADR-0001…0011` |
 | 约束 | 本轮只产出 Markdown（R-003，用户 2026-12-29 重申）；**G3 及之后（表结构、Flyway、代码）不在本轮范围** |
 
 ## 1. 子域划分
@@ -24,6 +24,8 @@
 ## 2. 限界上下文清单
 
 > 共 **7 个限界上下文** + 1 个只读装配模块。代码分包前缀 `com.bountyhub.<bc>`，每个 BC 内固定 `interfaces / application / domain / infrastructure` 四层。
+>
+> **微服务归属（ADR-0012 / `ARCHITECTURE.md` v2.0）**：7 个 BC 分属 4 个服务——`bh-iam`=`iam`；`bh-bounty`=`bounty`；`bh-trade`=`delivery`+`dispute`；`bh-support`=`ledger`+`reputation`+`notice`；`bh-gateway` 为唯一入口；原 `reporting` 只读装配取消（只读视图下沉到各拥有服务，见 `ARCHITECTURE.md` §1.1）。
 
 | # | 上下文（包名） | 职责（一句话） | 拥有的聚合根 | 统一语言关键词 | **不负责** |
 |---|---|---|---|---|---|
@@ -34,7 +36,7 @@
 | 5 | `ledger` 积分账本 | 积分账户、各类入账、流水查询、账本守恒 | `PointsAccount`（流水 `LedgerEntry` 为只增记录） | 可用/冻结/总积分、托管冻结、托管退款、结算、仲裁结算、幂等键、流水 | 不做业务判断（不看悬赏状态）；只认"命令 + 幂等键"；预留 `RECHARGE` 扩展位但本期不实现 |
 | 6 | `reputation` 信誉 | 信誉记录与分值、履约完成计数、排行榜数据 | `ReputationProfile`（信誉记录 `ReputationRecord` 只增） | 信誉分、信誉记录、承接完成数、发布完成数、加分/扣分/下限 0 | 不参与任何结算/权限判断（信誉仅在申请资格时由 `bounty` 读取） |
 | 7 | `notice` 站内通知 | 业务事件 → 站内通知、未读数、标记已读 | `Notification` | 通知、类型、跳转链接、已读/未读、未读数 | 不做邮件/短信；通知失败不影响主业务 |
-| — | `reporting` 只读装配 | 跨 BC 组装公开读模型 | 无 | — | 无写操作、无自有表；不实现业务规则 |
+| — | `reporting` 只读装配（2026-12-30 取消） | 原：跨 BC 组装公开读模型；现：只读视图下沉到拥有主数据的服务（大厅/详情/工作台→`bh-bounty`/`bh-trade`，个人主页→`bh-iam`+`bh-support`，排行榜→`bh-support`，管理概览→`bh-iam` 聚合） | 无 | — | 无写操作、无自有表；不实现业务规则 |
 
 ## 3. 上下文映射图
 
@@ -92,12 +94,16 @@ flowchart TB
 | `dispute` | `delivery` | 客户-供应商（OHS，只读查询） | `DisputeAccessApi.openFromFinalRejection / getArbiterAccess / existsArbitratingCaseOf` | 是 | 无延迟 |
 | `iam` | `ledger`、`reputation` | 客户-供应商（OHS） | 注册用例内：`PointsLedgerApi.grantInitial`、`ReputationApi.initializeProfile` | 是 | 注册失败整体回滚，不留半初始化账号 |
 | `iam` | 所有 BC | 共享查询（ACL 防腐） | 各 BC 只读调用 `iam.api.UserQueryApi` 取昵称（**不取邮箱**） | 否（只读） | 最终一致；昵称变更最多 1 次读延迟 |
-| `bounty` | `iam` | **DIP 端口**（防循环依赖） | `iam.application.port.ActiveArbiterCasePort` 由 `dispute.infrastructure.acl` 实现 | 是 | 撤销仲裁员时同步校验在办案件 |
+| `dispute` | `iam` | **跨服务内部接口**（原 DIP 端口 `ActiveArbiterCasePort` 已在 ADR-0012 取消） | `bh-iam` 撤销仲裁员时同步调用 `bh-trade` 内部接口查在办 `ARBITRATING` 争议（Feign + Sentinel 熔断/超时 → 保守拒绝 503） | 否（跨服务无本地事务） | 无延迟；服务不可用则拒绝撤销 |
 | `bounty` / `delivery` / `dispute` | `notice`、`reputation` | 发布语言（PL，事件） | 写 `outbox_events` → 轮询分发 → 进程内 `OutboxEventHandler` | **否**（事务后最终一致） | 目标 ≤ 5 秒（轮询 1 秒、重试退避）；失败重试，幂等键防重复 |
 | `iam` / `bounty` / `dispute` / `reputation` / `ledger` | `reporting` | 只读装配（消费者） | 仅调用各 BC `application.api` 查询接口 | 否（只读） | 无写副作用 |
 | `bounty` / `delivery` | `scheduling` | 调用者（调度触发） | 调用公开应用用例（带条件更新，幂等） | 每次调用一个独立事务 | 到点后 ≤ 1 个扫描周期（默认 30s，PRD 允许 ≤ 1 分钟） |
 
 **禁止事项**：任何 BC 不得引用另一个 BC 的 `domain`、`infrastructure`（PO / Mapper / Repository 实现）或数据库表；禁止跨 BC 公有方法直接传对方的领域对象，跨 BC 只传 `application.api.dto` 中的原始类型/记录；不新增 `reporting` 之外的跨 BC 读取路径。
+
+**微服务边界（ADR-0012）**：BC 关系若跨服务，只能经对方 `/internal/**` 内部接口（Feign + Sentinel 熔断降级）或 RabbitMQ 事件；禁止跨库查询；DIP 端口只在同一服务内有效；`bh-trade` 内的 `delivery`/`dispute` 与 `bh-support` 内的 `ledger`/`reputation`/`notice` 才允许同库本地事务协作。
+
+**DIP 端口登记（`ARCHITECTURE.md` §4.1 / R8）**：当某条必须存在的依赖与 R4 冲突（成环、或领域层需技术能力）时，**[必须]** 用接口做依赖反转——由消费方定义 `application.port` 接口、提供方在 `infrastructure.acl` 实现，并在本节上表新增/更新 `DIP 端口` 行（写明定义方端口、实现方、是否同事务）；**未在本节登记的跨 BC 端口实现一律不允许存在**。
 
 ## 5. 依赖有向图（编译期）
 
@@ -107,18 +113,22 @@ shared（技术共享内核：web/error/auth/event/time，无业务规则）
   ├── ledger      （无 BC 依赖）
   ├── reputation  （无 BC 依赖；仅消费事件 + 查询自身）
   ├── notice      （无 BC 依赖；仅消费事件）
-  ├── iam         （仅依赖自建端口 ActiveArbiterCasePort，由 dispute 实现）
-  │                ──▶ ledger（注册赠予）、reputation（初始化信誉档案）
-  ├── bounty  ──▶ ledger
-  ├── dispute ──▶ bounty, ledger, iam(api)
-  ├── delivery ─▶ bounty, dispute, ledger
-  └── reporting ─▶ bounty, iam, reputation, dispute, ledger（全部只读 api）
-scheduling ──▶ bounty, delivery（公开应用用例）+ shared.event
+  ├── iam         ──▶ ledger（注册赠予）、reputation（初始化信誉档案）【跨服务：bh-iam → bh-support /internal】
+  │                ──▶ dispute 在办案件校验【跨服务：bh-iam → bh-trade /internal，Sentinel 降级】
+  ├── bounty  ──▶ ledger（冻结/退款）【跨服务：bh-bounty → bh-support /internal】
+  ├── dispute ──▶ bounty, ledger, iam(api)【dispute 与 delivery 同属 bh-trade；对 bounty/ledger 为跨服务内部接口】
+  ├── delivery ─▶ bounty, dispute, ledger【delivery 与 dispute 同服务同库；对 bounty/ledger 为跨服务内部接口】
+  └── reporting（已取消，只读视图下沉到各服务）
+scheduling ──▶ 各服务自身任务（bh-bounty 悬赏扫描、bh-trade 附件清理、各服务 Outbox 分发）
 ```
 
-校验规则（G4 落地为 ArchUnit 测试，见 `ARCHITECTURE.md` §4）：BC 包之间除 `application.api` 外**零引用**；上表是唯一允许的依赖方向，不允许出现反向或成环引用。
+> 微服务化后（ADR-0012）服务内没有编译期依赖的 BC 之间（`delivery`↔`dispute`、`ledger`↔`reputation`↔`notice`）保留原 BC 隔离与本地事务规则；跨服务依赖一律改为 `/internal/**` + 幂等/事件，不再使用 `application.api` 直接引用。
 
-## 6. 跨 BC 同步调用清单（同事务）
+校验规则（G4 落地为 ArchUnit 测试，见 `ARCHITECTURE.md` §4）：同服务内 BC 包之间除 `application.api` 外**零引用**；跨服务只经内部接口/事件（R9）；上表是唯一允许的依赖方向，不允许出现反向或成环引用。
+
+## 6. 跨 BC 同步调用清单（同事务，仅限同服务内）
+
+> 微服务化后（ADR-0012）本清单仅在**同一服务内**成立（`bh-bounty` 的 bounty；`bh-trade` 的 delivery+dispute；`bh-support` 的 ledger+reputation+notice）；跨服务流程改用同步内部接口 + Outbox/RabbitMQ 最终一致，步骤与幂等键见 `ARCHITECTURE.md` §5.4。
 
 | 用例 | 发起 BC | 同步调用链（同一本地事务） | 失败语义 |
 |---|---|---|---|
@@ -151,9 +161,9 @@ scheduling ──▶ bounty, delivery（公开应用用例）+ shared.event
 
 事件负载只含 ID、枚举、数值与时间（不含邮箱、附件内容、存储路径）；版本以 `event_type` 区分，负载变更走契约变更流程。幂等键与事件处理详见 `domain-model.md` §7。
 
-## 8. 共享内核边界（`shared`）
+## 8. 共享内核边界（`shared` → `bh-common` 模块）
 
-只放**技术性、无业务规则**的通用构件，且不反向依赖任何 BC：
+只放**技术性、无业务规则**的通用构件，且不反向依赖任何 BC；微服务化后打包为 `backend/bh-common`（包名仍 `com.bountyhub.shared`），新增 `shared.redis`（缓存/锁/幂等）与 `shared.sentinel`（限流降级统一包装）：
 
 - `shared.web`：统一响应 `ApiResponse`、分页结构 `PageResponse`、`GlobalExceptionHandler`、`TraceIdFilter`、`ErrorResponse`。
 - `shared.error`：`ErrorCode` 接口、`BizException`、HTTP 状态映射。

@@ -65,7 +65,7 @@ BountyHub 用一个纯 Web、以**平台积分**为结算单位的悬赏协作�
 
 ## 6. 约束与技术基线
 
-- 后端：Java 21 + Spring Boot 3 + Maven，模块化单体，DDD 四层，MySQL 8 + Flyway；具体 ORM / 鉴权实现由 Architect 在 G2 以 ADR 定稿。
+- 后端：Java 21 + Spring Boot + Maven，DDD 四层，MySQL 8 + Flyway；具体版本基线与 ORM / 鉴权实现由 Architect 在 G2 以 ADR 定稿（当前基线见 `ARCHITECTURE.md` v2.1：Spring Boot 4.2.x + Spring Cloud 微服务）。
 - 前端：Vue 3 + TypeScript + Vite + Pinia + Vue Router + Element Plus，SPA。
 - 积分：本期为**演示性虚拟激励积分**（注册赠 1000），不可充值、提现或兑换现金；账本流水类型与守恒基准预留后续"可充值"扩展位，但本期不实现任何充值/支付能力（Q1）。
 - 部署：Docker Compose（MySQL + 后端 + Nginx 前端 + 附件存储命名卷）；附件存于私有卷（Web 根外、非静态直出），下载统一经后端逐请求鉴权（发布者/承接者；争议 `ARBITRATING` 期间本案接单仲裁员只读）后流式返回。

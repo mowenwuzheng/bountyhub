@@ -23,6 +23,9 @@ CI 会校验：分支名 / 标题与每个提交的格式 / 描述中的 T-xxx /
 - 要点 2
 <!-- 设计取舍、权限/事务/并发/幂等影响、未做的范围 -->
 
+## 影响范围与兼容性
+<!-- 影响的模块/目录/接口/配置/数据；是否向后兼容、是否需要迁移；不涉及写“无” -->
+
 ## 验证
 - 命令：`mvn -q verify` → 结果：通过（xx tests）
 - 命令：`npm run lint && npm run type-check && npm run test:unit -- --run && npm run build` → 结果：通过

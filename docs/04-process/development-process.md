@@ -16,7 +16,7 @@
 ## 1. 制定依据与裁剪原则
 
 1. **来源结构**：GitHub 官方 GitHub Flow `S1`、Microsoft Learn 的 GitHub Flow 解读 `S2`、Trunk-Based Development 中文站 `S3`、Google Code Review 指南 `S4`、Conventional Commits `S7`、阿里巴巴 Java 开发手册 `S8`、Vue 官方风格指南 `S9`、SemVer 2.0.0 `S10`、Keep a Changelog `S11`、测试金字塔 `S13`、DORA 2024 `S14`、CSDN 小团队研发流程与缺陷分级 `S6`/`S17`、基线变更控制（CCB 简化）`S15`、DoD 实践 `S16`、CI/CD 门禁标准 `S12`、NMPA 软件开发过程规范 `S18`、CSDN 前端项目流程 `S19`。
-2. **裁剪原则** `S6`：流程要“让下一个人能接着干，且不需要问原作者”；只保留能减少返工和救火的环节。BountyHub 是**单体 + 单库 MySQL 8 + 无 Redis/MQ + 课程/演示规模**（见 `ARCHITECTURE.md` §1、`ADR-0001`），因此：
+2. **裁剪原则** `S6`：流程要“让下一个人能接着干，且不需要问原作者”；只保留能减少返工和救火的环节。BountyHub 是**微服务（4 业务服务 + 网关）+ 每服务独立库 + Redis/RabbitMQ/Nacos/Sentinel + 课程/演示规模**（见 `ARCHITECTURE.md` §1、`ADR-0012`），因此：
    - **保留**：短分支 + PR + 独立评审、契约先行、自动化测试与 CI 门禁、DoD、缺陷分级、语义化版本与回滚方案、文档随代码。
    - **裁剪**：Git Flow 双主干（`S3` 明确反对长期分支）、灰度/金丝雀/功能开关平台、多环境 K8s、正式 CCB 会议、独立 SRE 值班（详见 §14）。
 3. **优先级**：用户确认的 `PRD`、`contracts/api-contract.md`、`ARCHITECTURE.md`、ADR、`domain-model.md` > 本文件 > 个人编码习惯。发现冲突时按 §12.6 提变更，不按习惯执行。
@@ -68,13 +68,36 @@ flowchart LR
 | 允许写入 | 仅该角色所有权路径；不得跨角色改文件 |
 | 验收标准 | 3–6 条可检查条目（测试命令、行为断言） |
 | 验证命令 | 本地可执行命令（如 `mvn -q -pl backend -Dtest=DeliveryRoundTest test`） |
+| 变更包 | 开工前在 `fenzhi/changes/` 创建 `T-XXX-<slug>.md`（模板 `.agent/templates/change-package.md`，规则见 §3.1）；无变更包不得开始生成代码 |
 | 规模 | 单卡工作量 ≤ 2 天；超过则拆卡或标 L 并在 `workflow.md` 迭代中拆片 `S6` |
 
 **[必须]** 规模超过“一个 PR 可审查”范围（§7.1）的大卡，先拆成可独立合并的小切片；**禁止“大爆炸式”一次性提交** `S3`/`S4`。
 
+### 3.1 变更包（Change Package）— 代码生成前的强制前置与逐项勾选
+
+3.1.1 **[必须] 先建包、再动手**：任何**生成或修改代码**（含 SQL 迁移、构建脚本、前端组件）之前，作者必须按 `.agent/templates/change-package.md` 在 `fenzhi/changes/` 创建变更包：`T-XXX-<slug>.md`（同卡多切片用 `T-XXX-NN-<slug>.md`；无任务卡的改动/脚本/流程调整用 `R-xxx-<slug>.md`）。变更包未创建，或「开工前检查」未全部勾选，**禁止开始写代码**；Orchestrator 派发与 Reviewer 评审都应先核对变更包是否存在。
+
+3.1.2 **[必须] 变更包必含内容**：
+- 基本信息（变更 ID、分支、分支记录路径、Owner、关联需求/AC、契约与 ADR 引用、允许写入路径、前置依赖）；
+- 变更说明（背景、可验证目标、做什么、不做什么、风险与回滚）；
+- **开工前检查清单**（DoR、冻结基线核对、契约/设计已确认、分支已登记、允许写入路径、规模 ≤ 400 行）；
+- **文件变更清单**（新增/修改/删除，逐文件写用途与所属模块/层）；
+- **分步实施清单**（每一步可独立验证，写清产物与验证命令/判定标准）；
+- 验证汇总、交付收尾清单（分支记录、Handoff、PR、回滚方式）、变更过程记录。
+
+3.1.3 **[必须] 边做边勾、留证据**：每完成一个步骤，**立即**把该步骤的 `[ ]` 改为 `[x]`，并写入证据（执行的命令与结果/退出码、测试类名、产物路径）。**禁止**全部做完后一次性补勾；未完成步骤保持 `[ ]`，不得提前勾选；范围或步骤变化时，**先更新变更包**（修改实施清单并在 §7 变更过程记录写明原因），再继续实施。
+
+3.1.4 **[必须] 与交付物联动**：PR 描述与 Handoff 必须引用变更包路径；进入 `in_review` 前，变更包的「实施步骤」「验证汇总」「收尾清单」必须全部勾完；`.agent/checklists/done-gate.md` 将其作为 `done` 的必备项——变更包未勾完或缺少验证证据，不得标 `in_review` / `done`。
+
+3.1.5 **[允许的简化]**：C 级轻微改动（错别字、注释、格式，不含任何代码逻辑或结构变动）可不建变更包，但 PR 描述须写明"无代码变更，无需变更包"；涉及代码的新增（XZ）、修复（XF）、重构（CG）、配置/流水线（XG）、测试（CS）与数据库迁移**一律不得简化**。
+
+3.1.6 **与其它记录的分工**（不得互相替代）：任务卡写"做什么/验收标准"；**变更包写"这次怎么改、改哪些文件、分几步、做到哪了"**；分支记录 `fenzhi/<前缀>/<分支名>.md` 写"分支目的/问题/验收状态"；Handoff 写"交接内容与证据"。索引见 `fenzhi/changes/README.md`。
+
 ---
 
 ## 4. 设计阶段与 ADR
+
+4.0 **[必须] 架构基线冻结（ADR-0011 / ADR-0012，2026-12-30 起）**：`ARCHITECTURE.md` v2.0（微服务基线，经 ADR-0012 修订并重新冻结）为唯一架构基线（连同 `context-map.md`、`domain-model.md`、`ADR-0001…0011`、`contracts/api-contract.md`）。公开资料中的 DDD 写法存在流派差异（按 BC 分包 / 按聚合分包、四层 vs Controller-Service-Repository、JPA vs 纯 POJO + MyBatis-Plus、端口位置、CQRS/事件溯源/Redis/MQ 等），**一律以当前基线为准，不得因检索到不同做法而修改架构**。仅当用户明确提出"重构代码"任务时，使用 `CG` 分支并按 §12.6 **A 级变更**（新 ADR + 用户确认 + 同步文档）修改 §1/§2/§4/§10 等冻结内容（§0、ADR-0012 与 ADR-0011 冻结机制）；其余分支（`XZ`/`XF`/`XG`/`CS`/`YH`/`WD`）不得改动冻结内容，`WD` 仅限勘误。实现期有分歧：按基线实现并记 `R-xxx`/Handoff 交用户裁决，不得先改后补。
 
 4.1 **[必须]** 以下任一情形必须写 ADR（放 `docs/03-architecture/ADR/`，编号递增，模板 `.agent/templates/adr.md`）并评审：
 - 引入或替换依赖/框架/中间件（含测试、构建、CI 工具）；
@@ -95,7 +118,7 @@ flowchart LR
 
 5.1 **[必须]** 采用 **GitHub Flow 简化模型** `S1`/`S2`：`main` 始终可发布，所有改动经短生命周期分支 + PR 合并；`main` 不设 `develop` 平行主干，不采用 Git Flow 的多条长期分支 `S3`。发布从 `main` 打 tag（§12）。
 
-5.2 **[必须]** 分支命名（2026-12-30 起）：`<拼音前缀>-<序号>`，全部大写，如 `XZ-1`（新增第 1 次）、`XF-2`（修复第 2 次）、`WD-1`（文档第 1 次）。前缀与提交 type 一一对应：`XZ` 新增(feat)、`XF` 修复(fix)、`CG` 重构(refactor)、`WD` 文档(docs)、`CS` 测试(test)、`YH` 优化(perf)、`GJ` 构建(build)、`CI` 流水线(ci)、`GS` 格式(style)、`ZX` 杂项(chore)、`GH` 回滚(revert)。序号按前缀独立从 1 递增、永不复用；**CI `review` 任务强制校验 PR 来源分支名**。完整规则、编号水位、分支登记与问题记录见 **`docs/分支命名.md`**（唯一事实源）。
+5.2 **[必须]** 分支命名（2026-12-30 起）：`<拼音前缀>-<序号>`，全部大写，如 `XZ-1`（新增第 1 次）、`XF-2`（修复第 2 次）、`WD-1`（文档第 1 次）。前缀与提交 type 一一对应：`XZ` 新增(feat)、`XF` 修复(fix)、`CG` 重构(refactor)、`WD` 文档(docs)、`XG` 修改(ci/chore)、`CS` 测试(test)、`YH` 优化(perf)、`GJ` 构建(build)、`CI` 流水线(ci)、`GS` 格式(style)、`ZX` 杂项(chore)、`GH` 回滚(revert)。序号按前缀独立从 1 递增、永不复用；**CI `review` 任务强制校验 PR 来源分支名**。完整规则、编号水位、分支登记与问题记录见 **`docs/分支命名.md`**（唯一事实源）。
 
 5.2.1 **[必须]** 每次开分支时，先在 `docs/分支命名.md` §4 登记一行（状态 `进行中`）并更新 §3 编号水位；同时按 2026-12-30 新规在 `fenzhi/<前缀>/<分支名>.md` 建立分支过程记录，该分支的过程与产出内容统一放在 `fenzhi/` 下（如 `fenzhi/ui-prototype/`），不再放仓库根目录；若 `fenzhi/` 下尚无对应需求 / 分支类型的前缀目录，直接自行新建对应目录与记录文件即可（详见 `docs/分支命名.md` §1.7 与 `fenzhi/README.md`）；分支上遇到的每个问题解决后，回填 §5「问题与解决记录」并把 §4 状态改为 `已解决（PR #n）`；放弃的分支改 `已放弃`、编号保留。分支不再携带任务号，任务可追溯性由 PR 描述中的 `T-xxx` 与 `docs/分支命名.md` §4「关联任务卡」列保证。
 
@@ -229,12 +252,14 @@ Refs: T-118
 - **[必须]** 改动范围与 PR 声明一致；顺手重构须单独 PR 或先在描述中声明；不夹带无关格式化 `S4`。
 - **[应当]** 遵循 DRY/KISS/YAGNI：解决当前问题，不为臆测的未来需求过度设计 `S4`/`S8`。
 
-### 8.2 后端（Java 21 + Spring Boot 3 + MyBatis-Plus，DDD 分层）
+### 8.2 后端（Java 21 + Spring Boot 4.2 + MyBatis-Plus，DDD 分层）
 
 | 主题 | 规则 | 依据 |
 |---|---|---|
-| 分层与依赖 | `domain` 为纯 POJO：不得出现 Spring/MyBatis/Jackson/Jakarta 注解与导入；`application` 只依赖 `domain` 的仓储接口与 `api`/`port`；`interfaces` 只做协议适配；`infrastructure` 放 PO/Mapper/Converter/ACL；ArchUnit R1–R7 作为构建期门禁（`ARCHITECTURE.md` §4） | `ARCHITECTURE.md`、`S8` 工程结构 |
+| 分层与依赖 | `domain` 为纯 POJO：不得出现 Spring/MyBatis/Jackson/Jakarta 注解与导入；`application` 只依赖 `domain` 的仓储接口与 `api`/`port`；`interfaces` 只做协议适配；`infrastructure` 放 PO/Mapper/Converter/ACL/Feign/MQ；ArchUnit R1–R10 作为构建期门禁（`ARCHITECTURE.md` §4）。**[必须]** 需要依赖但会与 R1–R7 冲突时（成环、领域需技术能力），按 R8 用接口做依赖反转：消费方 `application.port` 定义接口、提供方 `infrastructure.acl`/`storage` 实现，并在 `context-map.md` §5 登记，不得直接引用或放宽规则（`ARCHITECTURE.md` §4.1） | `ARCHITECTURE.md` §4/§4.1、`context-map.md` §5、`S8` 工程结构 |
 | BC 隔离 | 跨 BC 只能调用对方 `api` 端口或接收 Outbox 事件，**[必须]** 禁止 import 其他 BC 的 `infrastructure`/`domain` 内部类与 Mapper；`shared` 不放业务规则 | `context-map.md` §6、`ADR-0001` |
+| 服务边界与跨服务调用 | 微服务（ADR-0012）：服务间只能经 `/internal/**` 内部接口（Feign，放 `infrastructure.client`，配超时 + Sentinel 降级）或 RabbitMQ 事件；**[必须]** 禁止跨服务访问他人数据库/跨库 SQL、禁止依赖其他服务模块的类；`/internal/**` 网关不路由且须校验 `X-Internal-Token`；跨服务一致性走 Outbox + 幂等 + 补偿，不引入 Seata/XA（`ARCHITECTURE.md` §4 R9/R10、§5） | `ARCHITECTURE.md` §4/§5、`ADR-0012` |
+| 缓存与消息 | Redis 只做缓存/锁/幂等/计数，**[必须]** 不得存余额、状态等事实数据；Key 规范 `bh:<svc>:<domain>:<key>`、必须设 TTL；缓存写后失效；RabbitMQ 消费必须幂等（`processed_events` + 业务幂等键），交换机/队列/DLX 统一命名；限流/熔断/降级规则持久化 Nacos | `ARCHITECTURE.md` §5.2/§5.3/§5.5、`ADR-0012` |
 | 命名 | 类 `UpperCamelCase`；方法/变量 `lowerCamelCase`；常量 `UPPER_SNAKE_CASE`；包名全小写；测试类以被测类名开头、`Test` 结尾；POJO 布尔字段不加 `is` 前缀 | `S8` 命名风格 |
 | 异常与错误码 | 业务失败抛项目自定义业务异常（携带契约 §3 的 `errorCode`、`message`、可选 `fieldErrors`），由 `shared` 的全局处理器统一输出 `{code, message, fieldErrors?, traceId}`；**[必须]** 错误码不得在实现中自造或改名；内部异常不得原样暴露 | `api-contract.md` §1/§3、`S8` 异常日志 |
 | 日志 | 使用 SLF4J 占位符 `{}`，禁止字符串拼接日志；异常日志同时含上下文与堆栈；级别使用恰当（`error` 仅系统级错误）；`traceId` 入日志 MDC | `S8` 日志规约 |
@@ -276,8 +301,8 @@ Refs: T-118
 
 | 层级 | 工具（本项目） | 数量占比目标 | 运行时机 | 关注点 |
 |---|---|---|---|---|
-| 单元测试 | JUnit 5 + AssertJ + Mockito（后端 domain/application）；Vitest（前端 utils/composables/stores/组件） | 60–75% | 每次提交 / PR | 业务规则、不变量、边界、状态机非法迁移；毫秒级、无网络无数据库 |
-| 集成测试 | Spring Boot Test + 真实 MySQL 8（Testcontainers 或 Compose 临时库）+ Flyway；前端组件 + MSW/`mocks` | 20–30% | 每个 PR | 仓储实现、事务边界、迁移、API 契约（状态码/错误码/鉴权）、Mapper SQL |
+| 单元测试 | JUnit（Boot 4.2 BOM 版本）+ AssertJ + Mockito（后端 domain/application）；Vitest（前端 utils/composables/stores/组件） | 60–75% | 每次提交 / PR | 业务规则、不变量、边界、状态机非法迁移；毫秒级、无网络无数据库 |
+| 集成测试 | Spring Boot Test + 真实 MySQL 8.4 LTS（Testcontainers 或 Compose 临时库）+ Flyway；前端组件 + MSW/`mocks` | 20–30% | 每个 PR | 仓储实现、事务边界、迁移、API 契约（状态码/错误码/鉴权）、Mapper SQL |
 | 端到端 | Playwright（仅核心用户旅程，≤ 10 条） | 5–10% | 合并到 main 后 / 发布前 / 每日 | 注册→发布→申请→选定→交付上传→验收；争议提起→接单→只读下载→裁决 |
 
 > 说明：70/20/10 只是 Google 测试博客提出的“初步猜测”，不是硬性配比；原则是“能下沉就下沉”，避免倒金字塔（大量缓慢脆弱的 E2E）`S13`。
@@ -312,7 +337,7 @@ Refs: T-118
 
 ### 10.1 门禁表（`S12` 的分栈检查在本项目的落地）
 
-| 次序 | 后端（Maven，Java 21） | 前端（npm，Node 22） | 何时运行 | 失败处理 |
+| 次序 | 后端（Maven 3.10，Java 21） | 前端（npm，Node 24 LTS） | 何时运行 | 失败处理 |
 |---|---|---|---|---|
 | 1 | 编译 + 静态检查：`mvn -q -DskipTests compile`（Checkstyle/Spotless 规则随骨架确定） | `npm run lint`、`npm run format:check` | 每次 push / PR | 修复后重推 |
 | 2 | 类型/字节码 | `npm run type-check`（`vue-tsc --noEmit`） | 同上 | 同上 |
@@ -335,21 +360,30 @@ Refs: T-118
 - **[必须]** 主干红（main 构建或测试失败）优先级最高：立即修复或 revert 该提交；**[禁止]** 在红主干上继续合并新功能；**[禁止]** 删除/禁用测试、加 `@Disabled`、`--no-verify`、`continue-on-error` 等方式绕过门禁（紧急事项按 §12.5 登记并由用户批准）。
 - **[应当]** 并发推送时取消旧运行（`concurrency` 组），节约额度 `S12`。
 
-### 10.4 已落地流水线（2026-12-29，`.github/workflows/ci.yml`）
+### 10.4 已落地流水线（2026-12-30 优化，`.github/workflows/ci.yml`）
+
+**流水线阶段**：`review` / `docs` 与 `changes` 并行 → `deps` 依赖缓存判断 → `static` 静态检查 + `unit` 单元测试 6 分片并行 → `unit_report` 合并 6 份单元测试报告 → `e2e` 端到端测试 → `ci-required` 聚合门禁。**单测（含 6 分片与合并）全部通过后才执行 E2E**。
 
 | Job | 检查内容 | 本地等价命令 |
 |---|---|---|
-| `review`（提交规范 / PR 审核） | PR 标题与每个提交的 Conventional Commits 格式（§6）；PR 描述含 `T-xxx`；有效 diff ≤ 400 行（超出需 `size:exception` 标签并在描述说明）；`git diff --check` 空白/冲突标记 | `node scripts/ci/review.mjs`（读取 `GITHUB_EVENT_NAME`/`GITHUB_EVENT_PATH`，可喂本地事件 JSON 复现） |
-| `docs`（Markdown / 仓库卫生） | markdownlint-cli2（`.markdownlint-cli2.jsonc`）；代码围栏成对且 mermaid 非空；冲突标记；禁止入库路径；单文件 > 2 MB；密钥特征 | `npx --yes markdownlint-cli2@0.25.0`；`node scripts/ci/check-docs.mjs` |
-| `backend`（Java 21 / Maven） | 探测到 `backend/pom.xml` 时执行 `mvn -B -ntp verify`（编译+单测+集成+ArchUnit）；未探测到自动跳过并写 Step Summary | `cd backend && mvn -B verify` |
-| `frontend`（Node 22 / lint·type·test·build） | 探测到 `frontend/package.json` 时执行 `npm ci`（无锁文件时临时 `npm install` 并告警）后依次 `lint`/`format:check`/`type-check`/`test:unit -- --run`/`build`，缺失脚本自动跳过；未探测到自动跳过 | 同名 npm 命令（§10.1） |
-| `ci-required` | 聚合门禁：上游任一 `failure`/`cancelled` 即失败，`skipped` 视为通过；**唯一被分支保护要求的检查** | — |
+| `review` | PR 标题与每个提交的 Conventional Commits 格式（§6）；PR 描述含 `T-xxx`；有效 diff ≤ 400 行（超出需 `size:exception` 标签并在描述说明）；`git diff --check`；PR 来源分支前缀含 `XG`（修改） | `node scripts/ci/review.mjs`（读取 `GITHUB_EVENT_NAME`/`GITHUB_EVENT_PATH`） |
+| `docs` | markdownlint-cli2（`.markdownlint-cli2.jsonc`）；代码围栏成对且 mermaid 非空；冲突标记；禁止入库路径；单文件 > 2 MB；密钥特征 | `npx --yes markdownlint-cli2@0.25.0`；`node scripts/ci/check-docs.mjs` |
+| `changes` | 探测 `backend/pom.xml` / `frontend/package.json` / E2E 工程；计算后端（全部 `pom.xml`）、前端（`package.json` + 锁文件）、E2E 的依赖哈希；PR 相对 base 计算新增/修改的单元测试文件（增量测试清单）；判断是否需要 E2E | `node scripts/ci/plan-ci.mjs`（环境变量 `EVENT_NAME`、`BASE_SHA`） |
+| `deps` | **依赖变化判断与缓存**：以依赖文件精确哈希作为缓存 key（`actions/cache/restore` 不设回退前缀）。命中=依赖未变化，直接恢复 `~/.m2/repository` / `frontend/node_modules` / `tests/e2e/node_modules` 并跳过下载；未命中=依赖新增或变化（或首次运行），重新下载全部依赖（`mvn dependency:go-offline` / `npm ci`）后保存新缓存 | 手工删除对应缓存目录后重新执行 `mvn dependency:go-offline` 或 `npm ci`；本地 CI 用 `act`（可选） |
+| `static` | 后端 `mvn -B -ntp -DskipTests compile`；前端 `lint` / `format:check` / `type-check` / `build`（缺失脚本跳过）；工程不存在自动跳过 | `cd backend && mvn -B -DskipTests compile`；`cd frontend && npm run lint …` |
+| `unit`（matrix 6 分片） | **单元测试 = 基线回归 + 增量测试**：当前所有单元测试文件与 base 对比，未改动的原有测试=基线回归（保证修改前基础功能无影响），本分支新增/修改的测试=增量测试；两者合并后按 6 分片并行：后端按测试类大小贪心均衡分到 6 组并以 `mvn test -Dtest=<本分片类>` 执行；前端以 `vitest --shard=N/6 --reporter=junit` 执行。每片产出 JUnit XML 并上传 `unit-report-N` | `SHARD_INDEX=N TOTAL_SHARDS=6 BACKEND_PRESENT=true FRONTEND_PRESENT=true INCREMENTAL_TEST_FILES='[...]' REPORT_DIR=reports/unit/shard-N node scripts/ci/run-unit-shard.mjs` |
+| `unit_report` | 下载 6 份分片报告，解析全部 JUnit XML 合并为**一份** `merged-unit-report.xml` 与可读摘要 `merged-unit-report.md`（含各分片测试数/失败数/耗时/基线-增量文件数），上传 `unit-report-merged`；存在失败用例时阻断 | `node scripts/ci/merge-unit-reports.mjs --input reports/unit --out-dir reports/merged` |
+| `e2e` | 在 `unit_report` 通过后执行；优先 `tests/e2e/`，其次 `frontend/` 或根目录的 Playwright 配置/`test:e2e` 脚本；缓存 `~/.cache/ms-playwright`（按 E2E 依赖哈希，变更时才重装浏览器）；上传 `e2e-report`；无 E2E 工程或仅文档变更时跳过 | `REPORT_DIR=reports/e2e node scripts/ci/run-e2e.mjs` |
+| `ci-required` | 聚合门禁：`review`/`docs`/`changes`/`deps`/`static`/`unit`/`unit_report`/`e2e` 任一 `failure`/`cancelled` 即失败，`skipped` 视为通过；**唯一被分支保护要求的检查** | — |
 
-- 触发：`push` 到 `main`、指向 `main` 的 `pull_request`、`workflow_dispatch`；PR 运行时由 `concurrency` 取消旧运行。
-- 安全：顶层 `permissions: contents: read`；`uses:` 固定到完整 commit SHA——`actions/checkout` v7.0.1（`3d3c42e`）、`actions/setup-node` v7.2.0（`8fccf151`）、`actions/setup-java` v6.3.0（`d1374f8a`）；升级时同步修改 SHA 与注释里的版本号。
-- 强制门禁（GitHub Rulesets `protect-main`，目标 `refs/heads/main`、`enforcement: active`、无绕过角色）：禁止删除与强推；要求经 PR 合并；要求状态检查 `ci-required` 通过且分支与 `main` 同步（strict）；仅允许 Squash 合并；`required_approving_review_count = 0`（单人维护，加入协作者后改为 1）。
-- 效果：PR 上的 `ci-required` 失败时显示 ❌ 且**合并按钮禁用**；直接 `git push origin main` 被远端拒绝（必须先开 PR 并通过检查）；合并后 `main` 上的运行若失败，按 §10.3 立即修复或 `git revert`。
-- 计划前提：免费计划下**私有仓库不支持 Rulesets/分支保护**（API 返回 403 提示升级 Pro），本仓库已设为 **public** 以启用硬门禁；若改回私有需 GitHub Pro，否则只剩“CI 显示红但可合并”的软约束。
+- **增量与基线口径**：PR 相对 base 的 diff 中，测试目录（`backend/src/test/**/*Test(s).java`、`frontend/**/*.(test|spec).(ts|tsx|js|jsx)`）新增/修改的文件记为增量测试，其余当前测试文件为基线回归；两类互斥且并集=全量测试，都纳入 6 分片执行，既保证旧功能回归，又明确覆盖新功能/修改功能。push 到 `main` 与 `workflow_dispatch` 为全量运行（增量清单清空，全部按基线执行）。测试文件本身与实现同样重要：新功能/修改功能须同步新增或更新对应单元测试，否则增量清单为空。
+- **缓存加速**：缓存 key 使用依赖文件内容哈希，不使用 `restore-keys` 回退——依赖一变即缓存未命中并全量重装，符合“依赖未变拉缓存、依赖变化全量重下”的要求；PR 与 `main` 的缓存作用域按 GitHub 规则隔离，首次 `main` 运行会重建一次缓存。
+- **报告合并**：分片脚本始终产出占位 XML 以保证 6 份报告齐全；`merge-unit-reports.mjs` 聚合 `testsuites/testsuite` 的 tests/failures/errors/skipped/time，生成单个 JUnit XML 与 Markdown 摘要写入 Step Summary，并作为 artifact `unit-report-merged` 保存 7 天。
+- **安全**：顶层 `permissions: contents: read`；`uses:` 全部固定到完整 commit SHA——`actions/checkout` v7.0.1（`3d3c42e`）、`actions/setup-node` v7.2.0（`8fccf151`）、`actions/setup-java` v6.3.0（`d1374f8a`）、`actions/cache/restore|save` v4（`0057852b`）、`actions/upload-artifact` v4（`ea165f8d`）、`actions/download-artifact` v4（`d3f86a10`）；升级时同步修改 SHA 与注释版本号。
+- **触发**：`push` 到 `main`、指向 `main` 的 `pull_request`、`workflow_dispatch`；PR 运行时由 `concurrency` 取消旧运行。
+- **强制门禁（GitHub Rulesets `protect-main`）**：禁止删除与强推；要求经 PR 合并；要求状态检查 `ci-required` 通过且分支与 `main` 同步（strict）；仅允许 Squash 合并；`required_approving_review_count = 0`（单人维护，加入协作者后改为 1）。
+- **计划前提**：免费计划下私有仓库不支持 Rulesets/分支保护，本仓库已设为 **public** 以启用硬门禁；若改回私有需 GitHub Pro。
+- **G4 接入约定**：后端为 **Maven 多模块**（聚合 `backend/pom.xml`，模块 `bh-common` / `bh-gateway` / `bh-iam` / `bh-bounty` / `bh-trade` / `bh-support`）：单元测试放各模块 `src/test/java`、类名以 `Test`/`Tests` 结尾、由 Surefire 执行；`scripts/ci/run-unit-shard.mjs` 需在 G4 前适配多模块扫描与 `-pl <module>` 执行；前端 `package.json` 提供 `test:unit`（Vitest）并提交锁文件；E2E 放 `tests/e2e`（Playwright 配置 + `test:e2e` 脚本，经网关 `:8080`）或 `frontend` 内提供 `test:e2e`；依赖变更必须同步锁文件（`package-lock.json` / `pom.xml`）。
 
 ---
 
@@ -423,7 +457,7 @@ Refs: T-118
 
 ### 12.6 变更控制（CCB 的轻量落地，`S15`）
 
-“基线”= 已冻结的 PRD、`api-contract.md`、`ARCHITECTURE.md`/ADR、`domain-model.md`、`schema.md`、`ui-spec.md`。超出原范围的改动不得“顺手做”，必须走变更流程：
+“基线”= 已冻结的 PRD、`api-contract.md`、`ARCHITECTURE.md`/ADR、`domain-model.md`、`schema.md`、`ui-spec.md`。其中 `ARCHITECTURE.md` v1.0 为**冻结基线**（ADR-0011、§4.0）：其结构性内容（F1–F8）只能在"重构代码"类任务中按 A 级变更修改，其余任何变更均不得触碰架构。超出原范围的改动不得“顺手做”，必须走变更流程：
 
 | 变更级别 | 判定 | 流程 |
 |---|---|---|
@@ -455,7 +489,7 @@ Refs: T-118
 | 正式 CCB 委员会与周期会议 | `S15`、`S18` | 简化为 A/B/C 分级 + 用户/Architect 书面裁决 | 课程/单人 + AI 角色协作，无需会议机制 |
 | 100% 语句/分支覆盖率 | `S8` 对核心模块的建议 | 不要求；核心 80% / 整体 70% | 成本高收益递减；保留核心模块高覆盖 |
 | 强制 2 名以上 Reviewer | `S11`、DoD 实践 | 至少 1 名；AI 角色交叉评审 | 规模小；Reviewer 与作者分离即可 |
-| 独立 SRE/值班、多环境 K8s | `S12`、`S6` | 不设 | 单体 Compose 部署 |
+| 独立 SRE/值班、多环境 K8s | `S12`、`S6` | 不设 | 微服务 Compose 部署（4 服务 + 网关 + 中间件），不做 K8s/服务网格 |
 | GitHub required checks | `S12` | 有托管平台则开启；本地用等价脚本门禁并贴结果 | 本地演示环境可能无远端平台 |
 | CI 中集成 SonarQube/Trivy 等重型扫描 | `S12` | 不强制；依赖审计为建议项 | 课程环境额度/复杂度限制 |
 | 外部工单系统（Jira/TAPD） | `S17` | 用 `task-board.md` + `R-xxx` + `bug-list.md` 替代 | 已有文件即事实源机制 |
@@ -510,3 +544,10 @@ Refs: T-118
 | v1.2 | 2026-12-30 | §5.2 分支命名改为拼音前缀+序号（XZ-1 / XF-1 / WD-1 …），新增 §5.2.1 分支登记与问题回填要求，事实源为 `docs/分支命名.md`；§2 流程图与 CI `review` 分支名校验同步 |
 | v1.3 | 2026-12-30 | 新增 §5.2.2 用户验收闸门：未经用户明确确认本次任务分支结束/验收通过，不 commit、不 push、不开 PR、不触发 CI，改动只留本地；§7.1 同步标注开 PR 前须取得该确认 |
 | v1.4 | 2026-12-30 | §5.2.1 新增分支过程记录与产物统一归置到 `fenzhi/` 目录（`fenzhi/<前缀>/<分支名>.md`、`fenzhi/ui-prototype/` 等），同步 `docs/分支命名.md` §1.7 |
+| v1.5 | 2026-12-30 | §5.2 前缀新增 `XG`（修改）；§10.4 重构 CI 流水线：单测=基线回归+增量测试并拆 6 分片后合并报告，依赖哈希缓存/变更全量重装，单测通过后再跑 E2E |
+| v1.6 | 2026-12-30 | §8.2 分层与依赖补充 R8 依赖反转（DIP）要求：与 R1–R7 冲突的依赖须由消费方定义端口、提供方在 `infrastructure.acl` 实现并登记 `context-map.md` §5（`ARCHITECTURE.md` §4.1） |
+| v1.7 | 2026-12-30 | 新增 §4.0 架构基线冻结（ADR-0011）：`ARCHITECTURE.md` v1.0 为唯一架构基线，除用户要求的"重构代码"（`CG` 分支 + ADR + 用户确认，A 级变更）外不得修改；§12.6 同步 |
+| v1.8 | 2026-12-30 | 微服务化（ADR-0012 / `ARCHITECTURE.md` v2.0）：§1 裁剪前提、§4.0 冻结基线、§8.2 新增「服务边界与跨服务调用」「缓存与消息」两行（R9/R10、Redis/MQ 纪律）、§10.4 G4 接入约定改为 Maven 多模块与 CI 适配要求 |
+| v1.9 | 2026-12-30 | 技术栈版本基线更新（`ARCHITECTURE.md` v2.1）：§8.2 标题改为 Spring Boot 4.2（Spring Boot 3.x OSS 支持已于 2026-06 结束）；配套 Spring Cloud 2026.0.x / Spring Cloud Alibaba 2026.0.x |
+| v1.10 | 2026-12-30 | 组件版本核查（`ARCHITECTURE.md` v2.2）：§9.3 集成测试 MySQL 改为 8.4 LTS、JUnit 改为 Boot BOM 版本；§10.2 后端 Maven 3.10 / 前端 Node 24 LTS |
+| v1.11 | 2026-12-30 | 新增 §3.1 变更包（Change Package）强制机制：代码生成前先建包、逐项勾选并留证据，PR/Handoff 引用，Done 门禁必备；§3 DoR 增列「变更包」 |

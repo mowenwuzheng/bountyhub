@@ -1,17 +1,17 @@
 # .agent — 多 Agent 协作总纲（项目总地图）
 
 > 本目录是一支"AI 开发团队"的岗位说明书与协作协议。任何 Agent 开始工作前，先读本文件与 `workflow.md`，再读自己的角色文件。
-> 写法参考了 CSDN、GitHub 与 Claude Code 官方文档上的多 Agent 实践（见 §11），并按「Vue 3 + Spring Boot 3 + DDD 中型 Web 项目」做了裁剪。
+> 写法参考了 CSDN、GitHub 与 Claude Code 官方文档上的多 Agent 实践（见 §11），并按「Vue 3 + Spring Boot 4 + DDD 中型 Web 项目」做了裁剪。
 
 ---
 
 ## 1. 项目与技术基线
 
 - **选题**：待用户确认（记录到 `docs/00-inbox/project-brief.md`）
-- **形态**：前后端分离 Web 应用；后端为模块化单体（Modular Monolith），前端为 SPA，Docker Compose 一键启动
-- **后端**：Java 21（本机 JDK 23，编译用 `maven.compiler.release=21`）、Spring Boot 3.x、Maven 3.9+、MySQL 8、Flyway、springdoc-openapi、JUnit 5 + AssertJ + Mockito + ArchUnit
-- **前端**：Vue 3（Composition API + `<script setup lang="ts">`）、TypeScript strict、Vite、Vue Router、Pinia、Element Plus、Axios、Vitest + Vue Test Utils、Playwright、ESLint + Prettier
-- **架构**：DDD 四层——`interfaces → application → domain ← infrastructure`；按限界上下文分包；依赖方向由 ArchUnit 测试强制校验
+- **形态**：前后端分离 Web 应用；后端为 Spring Cloud 微服务（4 业务服务 + 网关，每服务独立库 + Redis + RabbitMQ + Nacos + Sentinel，ADR-0012），前端为 SPA，Docker Compose 一键启动
+- **后端**：Java 21（本机 JDK 23，编译用 `maven.compiler.release=21`）、Spring Boot 4.2.x + Spring Cloud 2026.0.x / Spring Cloud Alibaba 2026.0.x（`ARCHITECTURE.md` v2.2；Boot 3.x 已 EOL）、Maven 3.10.x、MySQL 8.4 LTS、Flyway 13.x、springdoc-openapi 3.3.x、MyBatis-Plus 3.5.19、Redis 8.12.x、RabbitMQ 4.4.x、Nacos 3.3.x、Sentinel 1.8.10、Redisson 4.9.0、JJWT 0.13.0、JUnit（Boot BOM）+ AssertJ + Mockito + ArchUnit
+- **前端**：Vue 3.5（Composition API + `<script setup lang="ts">`）、TypeScript strict（vue-tsc 适配线）、Vite 8.3（Rolldown）、Vue Router 5.4、Pinia 4.1、Element Plus 2.14、Axios、Vitest 5.0 + Vue Test Utils、Playwright 1.64、ESLint + Prettier；Node 24 LTS（或 26 Active LTS）
+- **架构**：DDD 四层——`interfaces → application → domain ← infrastructure`；按限界上下文分包；依赖方向由 ArchUnit 测试强制校验；**架构基线已冻结（`ARCHITECTURE.md` v1.0、ADR-0011）：除用户要求的重构任务外不得修改，公开资料的其它 DDD 写法仅作参考**
 - **部署**：Docker Compose（mysql + backend + frontend/nginx；Redis 仅在确有必要时引入）
 
 > 具体版本、ORM 选型、鉴权方案由 Architect 以 ADR 形式定稿；其他角色不得擅自更换技术栈或新增中间件。
@@ -117,13 +117,13 @@ docs/
     └── H-XXX-<slug>.md           # 单次交接卡（发起角色）
 ```
 
-代码目录（G2 架构阶段定稿，以下为基线）：
+代码目录（G2 架构阶段定稿，以下为基线；完整目录树、DDD 包结构、测试目录见 `docs/03-architecture/ARCHITECTURE.md` §2.1–§2.4）：
 
 ```text
 backend/     # Spring Boot：按限界上下文分包，每个上下文内 interfaces/application/domain/infrastructure
 frontend/    # Vue 3 SPA：views/components/stores/router/api/styles/mocks
 tests/       # QA 独立维护：api（REST Assured）/ e2e（Playwright）
-scripts/     # 开发与运维脚本
+scripts/     # 开发与运维脚本（scripts/ci 为 CI 脚本）
 ```
 
 ---

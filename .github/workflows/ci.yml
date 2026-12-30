@@ -17,6 +17,7 @@ concurrency:
 env:
   NODE_VERSION: "22"
   JAVA_VERSION: "21"
+  TOTAL_SHARDS: "6"
 
 jobs:
   review:
@@ -54,95 +55,367 @@ jobs:
       - name: 仓库卫生检查（围栏/冲突标记/禁止路径/大文件/密钥特征）
         run: node scripts/ci/check-docs.mjs
 
-  backend:
-    name: backend（Java 21 / Maven）
+  changes:
+    name: changes（变更范围 / 依赖哈希 / 增量测试清单）
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      full_run: ${{ steps.plan.outputs.full_run }}
+      backend_present: ${{ steps.plan.outputs.backend_present }}
+      frontend_present: ${{ steps.plan.outputs.frontend_present }}
+      e2e_present: ${{ steps.plan.outputs.e2e_present }}
+      e2e_pkg: ${{ steps.plan.outputs.e2e_pkg }}
+      e2e_needed: ${{ steps.plan.outputs.e2e_needed }}
+      backend_hash: ${{ steps.plan.outputs.backend_hash }}
+      frontend_hash: ${{ steps.plan.outputs.frontend_hash }}
+      e2e_hash: ${{ steps.plan.outputs.e2e_hash }}
+      incremental_files: ${{ steps.plan.outputs.incremental_files }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 探测后端工程
-        id: detect
-        shell: bash
-        run: |
-          if [ -f backend/pom.xml ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: 探测工程、依赖哈希与增量测试
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: node scripts/ci/plan-ci.mjs
+
+  deps:
+    name: deps（依赖缓存 / 变更全量重装）
+    needs: changes
+    if: needs.changes.outputs.backend_present == 'true' || needs.changes.outputs.frontend_present == 'true' || needs.changes.outputs.e2e_pkg == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Java
-        if: steps.detect.outputs.present == 'true'
+        if: needs.changes.outputs.backend_present == 'true'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
-          cache-dependency-path: backend/pom.xml
-      - name: mvn verify（编译 + 单测 + 集成 + ArchUnit）
-        if: steps.detect.outputs.present == 'true'
-        working-directory: backend
+      - name: Setup Node
+        if: needs.changes.outputs.frontend_present == 'true' || needs.changes.outputs.e2e_pkg == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # ---------- 后端依赖：依赖文件哈希未变化=精确命中缓存；变化=缓存未命中，重新下载全部 ----------
+      - name: 恢复后端依赖缓存（精确 key = pom.xml 哈希）
+        id: cache-backend
+        if: needs.changes.outputs.backend_present == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.m2/repository
+          key: deps-backend-${{ runner.os }}-${{ needs.changes.outputs.backend_hash }}
+      - name: 后端依赖：命中则复用缓存，未命中则重新下载全部依赖
+        if: needs.changes.outputs.backend_present == 'true'
         shell: bash
         run: |
-          if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
-          "$MVN" -B -ntp verify
-      - name: 未检测到后端工程（跳过）
-        if: steps.detect.outputs.present != 'true'
-        run: echo "backend/pom.xml 不存在：后端检查在 G4 代码落地后自动生效（docs/04-process/development-process.md §10.1）。" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.cache-backend.outputs.cache-hit }}" = "true" ]; then
+            echo "✅ 后端依赖未变化：已从缓存恢复 ~/.m2/repository（跳过重新下载）" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "🔄 后端依赖有变化（或首次运行）：重新下载全部后端依赖" | tee -a "$GITHUB_STEP_SUMMARY"
+            cd backend
+            if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
+            "$MVN" -B -ntp -DskipTests dependency:go-offline
+          fi
+      - name: 保存后端依赖缓存
+        if: needs.changes.outputs.backend_present == 'true' && steps.cache-backend.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.m2/repository
+          key: deps-backend-${{ runner.os }}-${{ needs.changes.outputs.backend_hash }}
 
-  frontend:
-    name: frontend（Node 22 / lint·type·test·build）
+      # ---------- 前端依赖 ----------
+      - name: 恢复前端依赖缓存（精确 key = package.json/锁文件哈希）
+        id: cache-frontend
+        if: needs.changes.outputs.frontend_present == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: frontend/node_modules
+          key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
+      - name: 前端依赖：命中则复用缓存，未命中则重新下载全部依赖
+        if: needs.changes.outputs.frontend_present == 'true'
+        shell: bash
+        run: |
+          if [ "${{ steps.cache-frontend.outputs.cache-hit }}" = "true" ]; then
+            echo "✅ 前端依赖未变化：已从缓存恢复 frontend/node_modules（跳过 npm ci）" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "🔄 前端依赖有变化（或首次运行）：重新下载全部前端依赖" | tee -a "$GITHUB_STEP_SUMMARY"
+            cd frontend
+            if [ -f package-lock.json ]; then
+              npm ci --no-audit --no-fund
+            else
+              echo "::warning::frontend/package-lock.json 不存在，临时退化为 npm install；提交锁文件后恢复 npm ci"
+              npm install --no-audit --no-fund
+            fi
+          fi
+      - name: 保存前端依赖缓存
+        if: needs.changes.outputs.frontend_present == 'true' && steps.cache-frontend.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: frontend/node_modules
+          key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
+
+      # ---------- E2E 独立依赖（若 tests/e2e 有 package.json） ----------
+      - name: 恢复 E2E 依赖缓存
+        id: cache-e2e
+        if: needs.changes.outputs.e2e_pkg == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: tests/e2e/node_modules
+          key: deps-e2e-${{ runner.os }}-${{ needs.changes.outputs.e2e_hash }}
+      - name: E2E 依赖：命中则复用缓存，未命中则重新下载
+        if: needs.changes.outputs.e2e_pkg == 'true'
+        shell: bash
+        run: |
+          if [ "${{ steps.cache-e2e.outputs.cache-hit }}" = "true" ]; then
+            echo "✅ E2E 依赖未变化：已从缓存恢复 tests/e2e/node_modules" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "🔄 E2E 依赖有变化（或首次运行）：重新下载全部 E2E 依赖" | tee -a "$GITHUB_STEP_SUMMARY"
+            cd tests/e2e
+            if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          fi
+      - name: 保存 E2E 依赖缓存
+        if: needs.changes.outputs.e2e_pkg == 'true' && steps.cache-e2e.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: tests/e2e/node_modules
+          key: deps-e2e-${{ runner.os }}-${{ needs.changes.outputs.e2e_hash }}
+
+  static:
+    name: static（编译 / lint / 类型 / 构建）
+    needs: [changes, deps]
+    if: needs.changes.outputs.backend_present == 'true' || needs.changes.outputs.frontend_present == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 探测前端工程
-        id: detect
-        shell: bash
-        run: |
-          if [ -f frontend/package.json ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Setup Java
+        if: needs.changes.outputs.backend_present == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
       - name: Setup Node
-        if: steps.detect.outputs.present == 'true'
+        if: needs.changes.outputs.frontend_present == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: ${{ hashFiles('frontend/package-lock.json') != '' && 'npm' || '' }}
-          cache-dependency-path: frontend/package-lock.json
-      - name: 安装依赖并执行 lint / 类型检查 / 单测 / 构建
-        if: steps.detect.outputs.present == 'true'
+      - name: 恢复后端依赖缓存
+        if: needs.changes.outputs.backend_present == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.m2/repository
+          key: deps-backend-${{ runner.os }}-${{ needs.changes.outputs.backend_hash }}
+      - name: 恢复前端依赖缓存
+        if: needs.changes.outputs.frontend_present == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: frontend/node_modules
+          key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
+      - name: 后端编译（不跑测试）
+        if: needs.changes.outputs.backend_present == 'true'
+        working-directory: backend
+        shell: bash
+        run: |
+          if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
+          "$MVN" -B -ntp -DskipTests compile
+      - name: 前端 lint / 格式 / 类型 / 构建
+        if: needs.changes.outputs.frontend_present == 'true'
         working-directory: frontend
         shell: bash
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            echo "::warning::frontend/package-lock.json 不存在，临时退化为 npm install；提交锁文件后恢复 npm ci"
-            npm install --no-audit --no-fund
-          fi
           npm run --if-present lint
           npm run --if-present format:check
           npm run --if-present type-check
-          npm run --if-present test:unit -- --run
           npm run --if-present build
-      - name: 未检测到前端工程（跳过）
-        if: steps.detect.outputs.present != 'true'
-        run: echo "frontend/package.json 不存在：前端检查在 G4 代码落地后自动生效（docs/04-process/development-process.md §10.1）。" >> "$GITHUB_STEP_SUMMARY"
+      - name: 未检测到相关工程（跳过说明）
+        if: needs.changes.outputs.backend_present != 'true' && needs.changes.outputs.frontend_present != 'true'
+        run: echo "未检测到 backend/pom.xml 或 frontend/package.json，静态检查跳过" >> "$GITHUB_STEP_SUMMARY"
+
+  unit:
+    name: unit-${{ matrix.shard }}/6（单元测试分片）
+    needs: [changes, deps]
+    if: needs.changes.outputs.backend_present == 'true' || needs.changes.outputs.frontend_present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Setup Java
+        if: needs.changes.outputs.backend_present == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: 恢复后端依赖缓存
+        if: needs.changes.outputs.backend_present == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.m2/repository
+          key: deps-backend-${{ runner.os }}-${{ needs.changes.outputs.backend_hash }}
+      - name: 恢复前端依赖缓存
+        if: needs.changes.outputs.frontend_present == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: frontend/node_modules
+          key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
+      - name: 执行本分片单元测试（基线回归 + 增量）
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          BACKEND_PRESENT: ${{ needs.changes.outputs.backend_present }}
+          FRONTEND_PRESENT: ${{ needs.changes.outputs.frontend_present }}
+          INCREMENTAL_TEST_FILES: ${{ needs.changes.outputs.incremental_files }}
+          REPORT_DIR: reports/unit/shard-${{ matrix.shard }}
+        run: node scripts/ci/run-unit-shard.mjs
+      - name: 上传本分片报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unit-report-${{ matrix.shard }}
+          path: reports/unit/shard-${{ matrix.shard }}/
+          if-no-files-found: warn
+          retention-days: 7
+
+  unit_report:
+    name: unit-report（合并 6 份单元测试报告）
+    needs: [changes, unit]
+    if: always() && needs.changes.result == 'success' && (needs.changes.outputs.backend_present == 'true' || needs.changes.outputs.frontend_present == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: 下载 6 份分片报告
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: unit-report-*
+          path: reports/unit
+          merge-multiple: true
+      - name: 合并为一份 JUnit 报告
+        id: merge
+        continue-on-error: true
+        run: node scripts/ci/merge-unit-reports.mjs --input reports/unit --out-dir reports/merged
+      - name: 上传合并报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unit-report-merged
+          path: reports/merged/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: 合并报告存在失败时阻断
+        if: steps.merge.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::error::单元测试合并报告存在失败，或未找到有效报告"
+          exit 1
+
+  e2e:
+    name: e2e（端到端测试 · 单元测试通过后）
+    needs: [changes, deps, unit_report]
+    if: ${{ !failure() && !cancelled() && needs.changes.outputs.e2e_present == 'true' && needs.changes.outputs.e2e_needed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Setup Java
+        if: needs.changes.outputs.backend_present == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: 恢复后端依赖缓存
+        if: needs.changes.outputs.backend_present == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.m2/repository
+          key: deps-backend-${{ runner.os }}-${{ needs.changes.outputs.backend_hash }}
+      - name: 恢复前端依赖缓存
+        if: needs.changes.outputs.frontend_present == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: frontend/node_modules
+          key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
+      - name: 恢复 E2E 依赖缓存
+        if: needs.changes.outputs.e2e_pkg == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: tests/e2e/node_modules
+          key: deps-e2e-${{ runner.os }}-${{ needs.changes.outputs.e2e_hash }}
+      - name: 恢复 Playwright 浏览器缓存
+        id: cache-playwright
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ needs.changes.outputs.e2e_hash }}
+      - name: 安装 Playwright 浏览器（仅缓存未命中时下载）
+        shell: bash
+        run: |
+          if [ "${{ steps.cache-playwright.outputs.cache-hit }}" = "true" ]; then
+            echo "✅ Playwright 浏览器缓存命中，跳过下载" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "🔄 Playwright 浏览器缓存未命中：安装 chromium 与系统依赖" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ -f tests/e2e/package.json ]; then cd tests/e2e; elif [ -f frontend/package.json ]; then cd frontend; fi
+            npx --no-install playwright install --with-deps chromium || npx playwright install --with-deps chromium
+          fi
+      - name: 保存 Playwright 浏览器缓存
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ needs.changes.outputs.e2e_hash }}
+      - name: 执行端到端测试
+        env:
+          REPORT_DIR: reports/e2e
+        run: node scripts/ci/run-e2e.mjs
+      - name: 上传 E2E 报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-report
+          path: reports/e2e/
+          if-no-files-found: warn
+          retention-days: 7
 
   ci-required:
     name: ci-required
     if: always()
-    needs: [review, docs, backend, frontend]
+    needs: [review, docs, changes, deps, static, unit, unit_report, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: 汇总必要检查结果
         shell: bash
         run: |
-          echo "review=${{ needs.review.result }} docs=${{ needs.docs.result }} backend=${{ needs.backend.result }} frontend=${{ needs.frontend.result }}"
+          echo "review=${{ needs.review.result }} docs=${{ needs.docs.result }} changes=${{ needs.changes.result }} deps=${{ needs.deps.result }} static=${{ needs.static.result }} unit=${{ needs.unit.result }} unit-report=${{ needs.unit_report.result }} e2e=${{ needs.e2e.result }}"
           if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
             echo "::error::必要检查失败或被取消，ci-required 不通过"
             exit 1

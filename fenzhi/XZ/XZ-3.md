@@ -72,7 +72,7 @@ G2 已收口（H-004 / H-005），任务看板 T-006 标记 G3 等待接手方�
 
 - 用户 2026-12-30 验收通过（原话：「验收本次分支」）后提交：`5572f88` `feat(db): G3 表结构定稿与四服务 Flyway 迁移脚本`（Refs: T-006）。
 - PR：[#7](https://github.com/mowenwuzheng/bountyhub/pull/7)（`feat(db): G3 表结构定稿与四服务 Flyway 迁移脚本`），标签 `size:exception`（迁移 SQL 不计入有效 diff，剩余约 750 行为 G3 交付文档与强制过程留痕，同 PR #3 先例）。
-- 合并提交：合并后回填。
+- 合并提交：`673938f`（Squash 合并至 main，分支已删除，本地已同步）。
 
 ## 10. 自查清单
 

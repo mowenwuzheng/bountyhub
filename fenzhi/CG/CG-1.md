@@ -1,8 +1,8 @@
 # CG-1 · 架构变更：模块化单体 → Spring Cloud 微服务（网关 / 独立库 + RabbitMQ / Redis / Sentinel）
 
 - 日期：2026-12-30
-- 分支：`CG-1`（计划；当前改动与 XG-1 同处本地工作区，**未提交**，待用户验收后按文件归属拆分提交）
-- 状态：进行中（仅架构文档 + ADR，未触碰任何 G3/G4 代码）
+- 分支：`CG-1`（计划分支，**未单独切出**；改动与 XG-1 同工作区，随 PR [#5](https://github.com/mowenwuzheng/bountyhub/pull/5) 一并提交）
+- 状态：用户 2026-12-30 验收通过；已随 PR [#5](https://github.com/mowenwuzheng/bountyhub/pull/5) 提交（仅架构文档 + ADR，未触碰任何 G3/G4 代码）
 - 依据：用户 2026-12-30 指令（R-012）与四项选型确认；ADR-0012；`ARCHITECTURE.md` v2.0
 
 ## 背景与目的

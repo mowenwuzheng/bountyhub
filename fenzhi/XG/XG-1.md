@@ -10,7 +10,7 @@
 | 基于提交 | `main` `d0301ea` |
 | 创建日期 | 2026-12-30 |
 | 负责人 | Orchestrator / DevOps Engineer |
-| 当前状态 | 已实现，本地待验收（按 R-008 未提交、未推送、未触发 CI） |
+| 当前状态 | 用户 2026-12-30 验收通过；已提交 PR [#5](https://github.com/mowenwuzheng/bountyhub/pull/5)（与 CG-1 同工作区同 PR），Squash 合并 |
 | 影响范围 | `.github/workflows/ci.yml`、`scripts/ci/*`、`docs/`、`fenzhi/XG/`；不涉及业务代码、接口、数据库与依赖版本 |
 | 破坏性变更 | 无（CI job 结构调整；原 `backend`/`frontend` 两个串行 job 拆为 `changes`/`deps`/`static`/`unit×6`/`unit_report`/`e2e`，`ci-required` 聚合） |
 | PR | 待用户验收后创建 |

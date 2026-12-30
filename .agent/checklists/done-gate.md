@@ -6,14 +6,14 @@
 
 - [ ] 任务卡范围内要求的产物全部落盘到指定路径
 - [ ] 有对应的 Handoff（`docs/handoffs/H-XXX-<slug>.md`），且已登记索引
-- [ ] 变更包已创建（`fenzhi/changes/`）且「开工前检查 / 实施步骤 / 验证汇总 / 收尾清单」全部勾选并附证据；PR 与 Handoff 已引用该路径
+- [ ] 变更包已创建（`fenzhi/changes/`），**已先输出全文并获用户明确批准（"执行"/"执行 change 包"/"批准"，记录时间与原话）**，且「开工前检查 / 实施步骤 / 验证汇总 / 收尾清单」全部勾选并附证据；PR 与 Handoff 已引用该路径
 - [ ] 没有越权写入他人所有权的文件（`git diff --name-only` 核对）
 
 ## 2. 验证
 
 - [ ] 任务卡列出的验证命令已真实执行，退出码为 0，输出摘要写入 Handoff
 - [ ] 未验证项被明确列出，而不是省略
-- [ ] 后端：`mvn verify` 通过（含 ArchUnit）；前端：`lint`、`type-check`、`test:unit`、`build` 通过
+- [ ] 后端：`mvn verify` 通过（含 ArchUnit）；前端：`lint`、`format:check`、`test:unit`、`build` 通过（前端为 JavaScript，无 `type-check`）
 
 ## 3. 质量
 

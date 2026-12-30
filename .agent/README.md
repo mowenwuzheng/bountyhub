@@ -10,7 +10,7 @@
 - **选题**：待用户确认（记录到 `docs/00-inbox/project-brief.md`）
 - **形态**：前后端分离 Web 应用；后端为 Spring Cloud 微服务（4 业务服务 + 网关，每服务独立库 + Redis + RabbitMQ + Nacos + Sentinel，ADR-0012），前端为 SPA，Docker Compose 一键启动
 - **后端**：Java 21（本机 JDK 23，编译用 `maven.compiler.release=21`）、Spring Boot 4.2.x + Spring Cloud 2026.0.x / Spring Cloud Alibaba 2026.0.x（`ARCHITECTURE.md` v2.2；Boot 3.x 已 EOL）、Maven 3.10.x、MySQL 8.4 LTS、Flyway 13.x、springdoc-openapi 3.3.x、MyBatis-Plus 3.5.19、Redis 8.12.x、RabbitMQ 4.4.x、Nacos 3.3.x、Sentinel 1.8.10、Redisson 4.9.0、JJWT 0.13.0、JUnit（Boot BOM）+ AssertJ + Mockito + ArchUnit
-- **前端**：Vue 3.5（Composition API + `<script setup lang="ts">`）、TypeScript strict（vue-tsc 适配线）、Vite 8.3（Rolldown）、Vue Router 5.4、Pinia 4.1、Element Plus 2.14、Axios、Vitest 5.0 + Vue Test Utils、Playwright 1.64、ESLint + Prettier；Node 24 LTS（或 26 Active LTS）
+- **前端**：Vue 3.5（Composition API + **`<script setup>` 语法糖**，**JavaScript，不使用 TypeScript**；无 `vue-tsc` / `type-check`）、Vite 8.3（Rolldown）、Vue Router 5.4、Pinia 4.1、Element Plus 2.14、Axios、Vitest 5.0 + Vue Test Utils、Playwright 1.64（JS）、ESLint + Prettier；Node 24 LTS（或 26 Active LTS）
 - **架构**：DDD 四层——`interfaces → application → domain ← infrastructure`；按限界上下文分包；依赖方向由 ArchUnit 测试强制校验；**架构基线已冻结（`ARCHITECTURE.md` v1.0、ADR-0011）：除用户要求的重构任务外不得修改，公开资料的其它 DDD 写法仅作参考**
 - **部署**：Docker Compose（mysql + backend + frontend/nginx；Redis 仅在确有必要时引入）
 

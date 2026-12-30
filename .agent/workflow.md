@@ -93,7 +93,9 @@ Orchestrator 派发
    ↓
 Dev 开工（读任务卡 + 契约 + 规范 → 在 fenzhi/changes/ 建变更包并勾完「开工前检查」）
    ↓
-Dev 实现（按变更包分步实施，每完成一步立即勾选并附证据 → 单测 → 自检 → 写 Handoff 并引用变更包）
+【批准闸门】把变更包内容完整输出给用户 → 停止操作，等用户「执行」/「执行 change 包」/「批准」→ 记录批准时间与原话
+   ↓
+Dev 实现（按已批准的变更包分步实施，每完成一步立即勾选并附证据 → 单测 → 自检 → 写 Handoff 并引用变更包）
    ↓
 Reviewer 审查（只读）── REQUEST_CHANGES ──→ 退回 Dev（bounce +1）
    ↓ APPROVE

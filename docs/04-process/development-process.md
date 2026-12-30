@@ -73,25 +73,27 @@ flowchart LR
 
 **[必须]** 规模超过“一个 PR 可审查”范围（§7.1）的大卡，先拆成可独立合并的小切片；**禁止“大爆炸式”一次性提交** `S3`/`S4`。
 
-### 3.1 变更包（Change Package）— 代码生成前的强制前置与逐项勾选
+### 3.1 变更包（Change Package）— 代码生成前的强制前置、批准闸门与逐项勾选
 
-3.1.1 **[必须] 先建包、再动手**：任何**生成或修改代码**（含 SQL 迁移、构建脚本、前端组件）之前，作者必须按 `.agent/templates/change-package.md` 在 `fenzhi/changes/` 创建变更包：`T-XXX-<slug>.md`（同卡多切片用 `T-XXX-NN-<slug>.md`；无任务卡的改动/脚本/流程调整用 `R-xxx-<slug>.md`）。变更包未创建，或「开工前检查」未全部勾选，**禁止开始写代码**；Orchestrator 派发与 Reviewer 评审都应先核对变更包是否存在。
+3.1.1 **[必须] 先建包**：任何**生成或修改代码**（含 SQL 迁移、构建脚本、前端组件）之前，作者必须按 `.agent/templates/change-package.md` 在 `fenzhi/changes/` 创建变更包：`T-XXX-<slug>.md`（同卡多切片用 `T-XXX-NN-<slug>.md`；无任务卡的改动/脚本/流程调整用 `R-xxx-<slug>.md`）。变更包未创建，或「开工前检查」未全部勾选，**禁止开始写代码**；Orchestrator 派发与 Reviewer 评审都应先核对变更包是否存在。
 
-3.1.2 **[必须] 变更包必含内容**：
-- 基本信息（变更 ID、分支、分支记录路径、Owner、关联需求/AC、契约与 ADR 引用、允许写入路径、前置依赖）；
+3.1.2 **[必须] 先输出、等批准、再执行（批准闸门，2026-12-30 起）**：生成变更包（并填好变更说明 / 开工前检查 / 文件变更清单 / 实施步骤）之后，**必须先把变更包内容完整输出给用户，然后停止操作**，等待用户的明确答复——例如「执行」「执行 change 包」「批准」或同义确认。**在收到批准之前，不得开始任何生成/修改代码、改文件或执行实施命令**（只读检查除外）；也不得"边等边做"。收到批准后，在变更包的「批准记录」填写批准时间与用户原话，再按变更包步骤逐项实施；若用户提出修改，则先改包、重新输出全文、再次等待批准。用户回复与变更包无关的内容时，视为未批准，继续保持停止。
+
+3.1.3 **[必须] 变更包必含内容**：
+- 基本信息（变更 ID、分支、分支记录路径、Owner、关联需求/AC、契约与 ADR 引用、允许写入路径、前置依赖、**批准状态**）；
 - 变更说明（背景、可验证目标、做什么、不做什么、风险与回滚）；
-- **开工前检查清单**（DoR、冻结基线核对、契约/设计已确认、分支已登记、允许写入路径、规模 ≤ 400 行）；
+- **开工前检查清单**（DoR、冻结基线核对、契约/设计已确认、分支已登记、允许写入路径、规模 ≤ 400 行、**已输出并获用户批准（原话/时间）**）；
 - **文件变更清单**（新增/修改/删除，逐文件写用途与所属模块/层）；
 - **分步实施清单**（每一步可独立验证，写清产物与验证命令/判定标准）；
 - 验证汇总、交付收尾清单（分支记录、Handoff、PR、回滚方式）、变更过程记录。
 
-3.1.3 **[必须] 边做边勾、留证据**：每完成一个步骤，**立即**把该步骤的 `[ ]` 改为 `[x]`，并写入证据（执行的命令与结果/退出码、测试类名、产物路径）。**禁止**全部做完后一次性补勾；未完成步骤保持 `[ ]`，不得提前勾选；范围或步骤变化时，**先更新变更包**（修改实施清单并在 §7 变更过程记录写明原因），再继续实施。
+3.1.4 **[必须] 边做边勾、留证据**：每完成一个步骤，**立即**把该步骤的 `[ ]` 改为 `[x]`，并写入证据（执行的命令与结果/退出码、测试类名、产物路径）。**禁止**全部做完后一次性补勾；未完成步骤保持 `[ ]`，不得提前勾选；范围或步骤变化时，**先更新变更包**（修改实施清单并在 §7 变更过程记录写明原因），再继续实施；若变化超出已批准范围，需重新输出变更包并再次取得批准。
 
-3.1.4 **[必须] 与交付物联动**：PR 描述与 Handoff 必须引用变更包路径；进入 `in_review` 前，变更包的「实施步骤」「验证汇总」「收尾清单」必须全部勾完；`.agent/checklists/done-gate.md` 将其作为 `done` 的必备项——变更包未勾完或缺少验证证据，不得标 `in_review` / `done`。
+3.1.5 **[必须] 与交付物联动**：PR 描述与 Handoff 必须引用变更包路径并注明用户批准信息（时间与原话）；进入 `in_review` 前，变更包的「实施步骤」「验证汇总」「收尾清单」必须全部勾完；`.agent/checklists/done-gate.md` 将其作为 `done` 的必备项——变更包未获批、未勾完或缺少验证证据，不得标 `in_review` / `done`。
 
-3.1.5 **[允许的简化]**：C 级轻微改动（错别字、注释、格式，不含任何代码逻辑或结构变动）可不建变更包，但 PR 描述须写明"无代码变更，无需变更包"；涉及代码的新增（XZ）、修复（XF）、重构（CG）、配置/流水线（XG）、测试（CS）与数据库迁移**一律不得简化**。
+3.1.6 **[允许的简化]**：C 级轻微改动（错别字、注释、格式，不含任何代码逻辑或结构变动）可不建变更包，但 PR 描述须写明"无代码变更，无需变更包"；涉及代码的新增（XZ）、修复（XF）、重构（CG）、配置/流水线（XG）、测试（CS）与数据库迁移**一律不得简化**。若用户对某次改动提出"先输出再确认"的要求，无论大小一律遵守。
 
-3.1.6 **与其它记录的分工**（不得互相替代）：任务卡写"做什么/验收标准"；**变更包写"这次怎么改、改哪些文件、分几步、做到哪了"**；分支记录 `fenzhi/<前缀>/<分支名>.md` 写"分支目的/问题/验收状态"；Handoff 写"交接内容与证据"。索引见 `fenzhi/changes/README.md`。
+3.1.7 **与其它记录的分工**（不得互相替代）：任务卡写"做什么/验收标准"；**变更包写"这次怎么改、改哪些文件、分几步、做到哪了、用户是否已批准"**；分支记录 `fenzhi/<前缀>/<分支名>.md` 写"分支目的/问题/验收状态"；Handoff 写"交接内容与证据"。索引见 `fenzhi/changes/README.md`。
 
 ---
 
@@ -212,7 +214,7 @@ Refs: T-118
 
 ## 验证
 - 命令：`mvn -q verify` → 结果：通过（xx tests）
-- 命令：`npm run lint && npm run type-check && npm run test:unit -- --run && npm run build` → 结果：通过
+- 命令：`npm run lint && npm run format:check && npm run test:unit -- --run && npm run build` → 结果：通过
 - 手工验证：<步骤 + 结果> / 截图
 
 ## 风险与回滚
@@ -271,16 +273,16 @@ Refs: T-118
 | 配置 | 配置键统一 `app.*`（`app.clock.override-now`、`app.demo.clock-override-enabled`、`app.upload.*` 等）；`app.demo.*` 默认关闭；管理端点仅 `ADMIN` 且受配置开关约束 | `ARCHITECTURE.md` §11、`ADR-0009` |
 | 依赖 | 版本由父 POM/BOM 统一管理；**[必须]** 禁止 `LATEST`/`RELEASE`/动态版本；新增依赖需 ADR（§4.1）并评估许可证与漏洞 | `S3`、`S12` |
 
-### 8.3 前端（Vue 3 + TypeScript strict + Vite + Element Plus + Pinia）
+### 8.3 前端（Vue 3 + JavaScript（不使用 TypeScript）+ Vite + Element Plus + Pinia）
 
 | 主题 | 规则 | 依据 |
 |---|---|---|
-| 组件写法 | `<script setup lang="ts">`；组件名始终多个单词 PascalCase（根组件 `App` 除外）；SFC 文件名统一 PascalCase；每个组件单独文件 | `S9` 优先级 A/B |
-| 类型 | `strict` 下 **[必须]** 不新增 `any`（确需逃生用 `unknown` + 类型收窄并注释原因）；`defineProps<T>()` / `defineEmits<T>()` 显式类型；接口返回类型放 `api/` 类型文件 | `S9` Prop 定义、`ARCHITECTURE.md` §10 |
+| 组件写法 | **`<script>` 部分一律使用 `<script setup>` 语法糖**（纯 JavaScript，不写 `lang="ts"`；不写 `export default { setup() {} }`、不用选项式 API）；组件名始终多个单词 PascalCase（根组件 `App` 除外）；SFC 文件名统一 PascalCase；每个组件单独文件 | `S9` 优先级 A/B |
+| 语言与数据结构 | 前端使用 **Vue 3 + JavaScript（ES2022+），不使用 TypeScript**：源文件为 `.js`/`.vue`，**`<script>` 部分一律使用 `<script setup>` 语法糖**（不写 `lang="ts"`，不写 `export default`/`setup()` 选项式组件），不引入 `vue-tsc`、不设 `type-check` 脚本；**[必须]** 禁止在 `.js`/`.vue` 中出现 TS 类型语法（`: string`、`interface`、`as`、`@ts-ignore` 等）；props/emits 用 JS 默认值或 JSDoc 注释说明结构；接口数据结构以 `api-contract.md` 为准，可在 `api/` 用 JSDoc 注释辅助阅读 | `ARCHITECTURE.md` §10、`api-contract.md` |
 | 模板 | `v-for` 必须带 `key`；不在同一元素混用 `v-if` 与 `v-for`；组件标签在 SFC 中用 PascalCase；样式加 `scoped` 或用 BEM 类前缀 | `S9` 优先级 A/B |
 | 目录与调用 | 按 `ARCHITECTURE.md` §10：`api/` 统一封装请求，组件/页面不直接调 axios；`stores/` 仅放跨页会话/用户/未读数；`utils/` 放纯函数；`mocks/` 只用于接口未就绪时 | `ARCHITECTURE.md` §10 |
 | 权限与路由 | 按钮/入口按服务端 `viewer.*` 字段渲染，**[必须]** 前端不自行推导权限；401 清空登录态并跳登录；403 → `/403`；`*_NOT_FOUND`/`DELIVERY_NOT_FOUND` → 404 视图且不区分不存在与无权；`meta.requiresAuth`/`roles` 守卫与 `page-flow.md` §3 一致 | `page-flow.md` §3、`api-contract.md` §4 |
-| 下载 | 统一 `utils/download.ts`（fetch Blob + 解析 `Content-Disposition` 文件名 + `URL.revokeObjectURL`）；**[必须]** 禁止 `<a href="/api/...">` 裸链下载 | `ARCHITECTURE.md` §10、`ui-spec.md` §1 |
+| 下载 | 统一 `utils/download.js`（fetch Blob + 解析 `Content-Disposition` 文件名 + `URL.revokeObjectURL`）；**[必须]** 禁止 `<a href="/api/...">` 裸链下载 | `ARCHITECTURE.md` §10、`ui-spec.md` §1 |
 | 样式 | 仅引用 `--bh-*` 令牌（`design-tokens.md`），**[必须]** 禁止在 `tokens.css` 之外硬编码颜色；状态必须“图标 + 文字 + 语义色”，不得只靠颜色 | `design-tokens.md` §5 |
 | 表单与错误 | 校验规则与文案按 `ui-spec.md` 各页“字段与校验”；失焦 + 提交双校验；错误显示在字段下，`fieldErrors` 映射到字段；提交按钮 loading 防重复 | `ui-spec.md` §1、`S19` |
 | 时间与数值 | 统一格式化 `YYYY-MM-DD HH:mm`（东八区）、积分整数、空值 `—`；不散落 `toLocaleString` 等临时写法 | `ui-spec.md` §1 |
@@ -339,11 +341,10 @@ Refs: T-118
 
 | 次序 | 后端（Maven 3.10，Java 21） | 前端（npm，Node 24 LTS） | 何时运行 | 失败处理 |
 |---|---|---|---|---|
-| 1 | 编译 + 静态检查：`mvn -q -DskipTests compile`（Checkstyle/Spotless 规则随骨架确定） | `npm run lint`、`npm run format:check` | 每次 push / PR | 修复后重推 |
-| 2 | 类型/字节码 | `npm run type-check`（`vue-tsc --noEmit`） | 同上 | 同上 |
-| 3 | 测试：`mvn -q verify`（单测 + 集成 + ArchUnit R1–R7） | `npm run test:unit -- --run` | 同上 | 同上 |
-| 4 | 构建：`mvn -q -DskipTests package` | `npm run build` | 同上 | 同上 |
-| 5 | 依赖漏洞提示（[建议]，非阻断）：`mvn org.owasp:dependency-check-maven:check` 或 `mvn dependency:tree` 人工审阅 | `npm audit --audit-level=high`（[建议]，非阻断） | 同上 / 每周 | 记录并排期升级，高危阻断由用户裁决 |
+| 1 | 编译 + 静态检查：`mvn -q -DskipTests compile`（Checkstyle/Spotless 规则随骨架确定） | `npm run lint`、`npm run format:check`（ESLint + Prettier；**前端为 JavaScript，不设类型检查步骤**） | 每次 push / PR | 修复后重推 |
+| 2 | 测试：`mvn -q verify`（单测 + 集成 + ArchUnit R1–R10） | `npm run test:unit -- --run` | 同上 | 同上 |
+| 3 | 构建：`mvn -q -DskipTests package` | `npm run build` | 同上 | 同上 |
+| 4 | 依赖漏洞提示（[建议]，非阻断）：`mvn org.owasp:dependency-check-maven:check` 或 `mvn dependency:tree` 人工审阅 | `npm audit --audit-level=high`（[建议]，非阻断） | 同上 / 每周 | 记录并排期升级，高危阻断由用户裁决 |
 
 > 具体脚本名以 G4 骨架实际 `pom.xml` / `package.json` 为准；允许使用 wrapper（`mvnw`、`npm ci`），CI 必须用锁文件安装（`npm ci`，不修改 `package-lock.json`）`S12`。
 
@@ -370,13 +371,13 @@ Refs: T-118
 | `docs` | markdownlint-cli2（`.markdownlint-cli2.jsonc`）；代码围栏成对且 mermaid 非空；冲突标记；禁止入库路径；单文件 > 2 MB；密钥特征 | `npx --yes markdownlint-cli2@0.25.0`；`node scripts/ci/check-docs.mjs` |
 | `changes` | 探测 `backend/pom.xml` / `frontend/package.json` / E2E 工程；计算后端（全部 `pom.xml`）、前端（`package.json` + 锁文件）、E2E 的依赖哈希；PR 相对 base 计算新增/修改的单元测试文件（增量测试清单）；判断是否需要 E2E | `node scripts/ci/plan-ci.mjs`（环境变量 `EVENT_NAME`、`BASE_SHA`） |
 | `deps` | **依赖变化判断与缓存**：以依赖文件精确哈希作为缓存 key（`actions/cache/restore` 不设回退前缀）。命中=依赖未变化，直接恢复 `~/.m2/repository` / `frontend/node_modules` / `tests/e2e/node_modules` 并跳过下载；未命中=依赖新增或变化（或首次运行），重新下载全部依赖（`mvn dependency:go-offline` / `npm ci`）后保存新缓存 | 手工删除对应缓存目录后重新执行 `mvn dependency:go-offline` 或 `npm ci`；本地 CI 用 `act`（可选） |
-| `static` | 后端 `mvn -B -ntp -DskipTests compile`；前端 `lint` / `format:check` / `type-check` / `build`（缺失脚本跳过）；工程不存在自动跳过 | `cd backend && mvn -B -DskipTests compile`；`cd frontend && npm run lint …` |
+| `static` | 后端 `mvn -B -ntp -DskipTests compile`；前端 `lint` / `format:check` / `build`（缺失脚本跳过；前端为 JavaScript 不跑 `type-check`）；工程不存在自动跳过 | `cd backend && mvn -B -DskipTests compile`；`cd frontend && npm run lint …` |
 | `unit`（matrix 6 分片） | **单元测试 = 基线回归 + 增量测试**：当前所有单元测试文件与 base 对比，未改动的原有测试=基线回归（保证修改前基础功能无影响），本分支新增/修改的测试=增量测试；两者合并后按 6 分片并行：后端按测试类大小贪心均衡分到 6 组并以 `mvn test -Dtest=<本分片类>` 执行；前端以 `vitest --shard=N/6 --reporter=junit` 执行。每片产出 JUnit XML 并上传 `unit-report-N` | `SHARD_INDEX=N TOTAL_SHARDS=6 BACKEND_PRESENT=true FRONTEND_PRESENT=true INCREMENTAL_TEST_FILES='[...]' REPORT_DIR=reports/unit/shard-N node scripts/ci/run-unit-shard.mjs` |
 | `unit_report` | 下载 6 份分片报告，解析全部 JUnit XML 合并为**一份** `merged-unit-report.xml` 与可读摘要 `merged-unit-report.md`（含各分片测试数/失败数/耗时/基线-增量文件数），上传 `unit-report-merged`；存在失败用例时阻断 | `node scripts/ci/merge-unit-reports.mjs --input reports/unit --out-dir reports/merged` |
 | `e2e` | 在 `unit_report` 通过后执行；优先 `tests/e2e/`，其次 `frontend/` 或根目录的 Playwright 配置/`test:e2e` 脚本；缓存 `~/.cache/ms-playwright`（按 E2E 依赖哈希，变更时才重装浏览器）；上传 `e2e-report`；无 E2E 工程或仅文档变更时跳过 | `REPORT_DIR=reports/e2e node scripts/ci/run-e2e.mjs` |
 | `ci-required` | 聚合门禁：`review`/`docs`/`changes`/`deps`/`static`/`unit`/`unit_report`/`e2e` 任一 `failure`/`cancelled` 即失败，`skipped` 视为通过；**唯一被分支保护要求的检查** | — |
 
-- **增量与基线口径**：PR 相对 base 的 diff 中，测试目录（`backend/src/test/**/*Test(s).java`、`frontend/**/*.(test|spec).(ts|tsx|js|jsx)`）新增/修改的文件记为增量测试，其余当前测试文件为基线回归；两类互斥且并集=全量测试，都纳入 6 分片执行，既保证旧功能回归，又明确覆盖新功能/修改功能。push 到 `main` 与 `workflow_dispatch` 为全量运行（增量清单清空，全部按基线执行）。测试文件本身与实现同样重要：新功能/修改功能须同步新增或更新对应单元测试，否则增量清单为空。
+- **增量与基线口径**：PR 相对 base 的 diff 中，测试目录（`backend/src/test/**/*Test(s).java`、`frontend/**/*.(test|spec).(js|jsx|mjs|cjs)`）新增/修改的文件记为增量测试，其余当前测试文件为基线回归；两类互斥且并集=全量测试，都纳入 6 分片执行，既保证旧功能回归，又明确覆盖新功能/修改功能。push 到 `main` 与 `workflow_dispatch` 为全量运行（增量清单清空，全部按基线执行）。测试文件本身与实现同样重要：新功能/修改功能须同步新增或更新对应单元测试，否则增量清单为空。
 - **缓存加速**：缓存 key 使用依赖文件内容哈希，不使用 `restore-keys` 回退——依赖一变即缓存未命中并全量重装，符合“依赖未变拉缓存、依赖变化全量重下”的要求；PR 与 `main` 的缓存作用域按 GitHub 规则隔离，首次 `main` 运行会重建一次缓存。
 - **报告合并**：分片脚本始终产出占位 XML 以保证 6 份报告齐全；`merge-unit-reports.mjs` 聚合 `testsuites/testsuite` 的 tests/failures/errors/skipped/time，生成单个 JUnit XML 与 Markdown 摘要写入 Step Summary，并作为 artifact `unit-report-merged` 保存 7 天。
 - **安全**：顶层 `permissions: contents: read`；`uses:` 全部固定到完整 commit SHA——`actions/checkout` v7.0.1（`3d3c42e`）、`actions/setup-node` v7.2.0（`8fccf151`）、`actions/setup-java` v6.3.0（`d1374f8a`）、`actions/cache/restore|save` v4（`0057852b`）、`actions/upload-artifact` v4（`ea165f8d`）、`actions/download-artifact` v4（`d3f86a10`）；升级时同步修改 SHA 与注释版本号。
@@ -530,7 +531,7 @@ Refs: T-118
 2. ⏳ 待 G4：提交 `CHANGELOG.md`（Keep a Changelog 头 + `[Unreleased]`）。
 3. ✅ 已落地（2026-12-29）：`.github/pull_request_template.md`（按 §7.2）。
 4. ✅ 已落地（2026-12-29）：`.github/workflows/ci.yml`（§10.4、§10.1 门禁表）、唯一聚合 check `ci-required`、`main` 的 Rulesets `protect-main`（§10.4）。
-5. ⏳ 待 G4：后端骨架含 ArchUnit R1–R7 测试；前端 `lint`、`type-check`、`test:unit`、`build` 脚本可用（`backend`/`frontend` 两个 job 届时自动由“跳过”转为实际执行）。
+5. ⏳ 待 G4：后端骨架含 ArchUnit R1–R7 测试；前端 `lint`、`format:check`、`test:unit`、`build` 脚本可用（`backend`/`frontend` 两个 job 届时自动由“跳过”转为实际执行）。
 6. ⏳ 待 G4 / G3：建 `docs/05-qa/bug-list.md`（§11.2 字段）与 `schema.md`/迁移目录（G3 产物）。
 
 ---
@@ -551,3 +552,4 @@ Refs: T-118
 | v1.9 | 2026-12-30 | 技术栈版本基线更新（`ARCHITECTURE.md` v2.1）：§8.2 标题改为 Spring Boot 4.2（Spring Boot 3.x OSS 支持已于 2026-06 结束）；配套 Spring Cloud 2026.0.x / Spring Cloud Alibaba 2026.0.x |
 | v1.10 | 2026-12-30 | 组件版本核查（`ARCHITECTURE.md` v2.2）：§9.3 集成测试 MySQL 改为 8.4 LTS、JUnit 改为 Boot BOM 版本；§10.2 后端 Maven 3.10 / 前端 Node 24 LTS |
 | v1.11 | 2026-12-30 | 新增 §3.1 变更包（Change Package）强制机制：代码生成前先建包、逐项勾选并留证据，PR/Handoff 引用，Done 门禁必备；§3 DoR 增列「变更包」 |
+| v1.12 | 2026-12-30 | §3.1 新增「先输出变更包 → 停止操作 → 等用户批准（执行/执行 change 包/批准）→ 再按包执行」批准闸门（3.1.2）与批准记录；§8.3/§9/§10 前端改为 **Vue 3 + JavaScript（不使用 TypeScript）**，移除 `type-check`/`vue-tsc` 步骤与 `*.ts` 约定 |

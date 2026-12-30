@@ -237,7 +237,6 @@ jobs:
         run: |
           npm run --if-present lint
           npm run --if-present format:check
-          npm run --if-present type-check
           npm run --if-present build
       - name: 未检测到相关工程（跳过说明）
         if: needs.changes.outputs.backend_present != 'true' && needs.changes.outputs.frontend_present != 'true'

@@ -3,7 +3,7 @@ version: 1
 project:
   name: TBD
   size: M
-  frontend: Vue 3 + TypeScript + Vite + Pinia + Vue Router + Element Plus
+  frontend: Vue 3 + JavaScript（不使用 TypeScript）+ Vite + Pinia + Vue Router + Element Plus
   backend: Java 21 + Spring Boot 3 + Maven + MySQL 8 + Flyway
   architecture: DDD modular monolith
   deploy: Docker Compose

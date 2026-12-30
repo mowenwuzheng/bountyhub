@@ -45,7 +45,7 @@ writes:
    - frontend：`depends_on` backend；只暴露一个对用户端口（如 80）；与 backend 同网络，不对外暴露数据库端口（或仅本地调试映射并说明）。
    - 统一网络、固定项目名或默认网络；重启策略合理（如 `unless-stopped`）；`docker compose config` 校验通过。
 4. **环境与忽略文件**：`.env.example` 列出全部变量、含义、示例值（不能是真实密钥），与 Compose/应用读取的变量名逐一对应；`.gitignore` 忽略 `.env`、构建产物、`node_modules`、`target`、日志、IDE 文件、上传目录等。
-5. **CI（`.github/workflows/ci.yml` 或按托管平台）**：至少两个 job：后端 `mvn -B verify`（缓存 `~/.m2`），前端 `npm ci && npm run lint && npm run type-check && npm run test:unit && npm run build`（缓存 npm）；可选 docker build 检查；触发分支与 PR；不写入任何真实密钥（用 secrets 或测试用假值）。
+5. **CI（`.github/workflows/ci.yml` 或按托管平台）**：至少两个 job：后端 `mvn -B verify`（缓存 `~/.m2`），前端 `npm ci && npm run lint && npm run format:check && npm run test:unit && npm run build`（前端为 JavaScript，无 `type-check`；缓存 npm）；可选 docker build 检查；触发分支与 PR；不写入任何真实密钥（用 secrets 或测试用假值）。
 6. **辅助脚本 `scripts/`**：如 `dev-up.sh`（启动 Compose 并等待健康）、`dev-down.sh`、`reset-db.sh`（需二次确认并有明显警告）、`backup-db.sh` / `restore-db.sh`；脚本有 `set -euo pipefail`、必要注释、可执行权限说明。
 7. **文档**：
    - `docs/07-delivery/deployment.md`：前置条件、环境变量表、构建与启动步骤、生产注意事项（改密钥、关调试、数据备份）、Flyway 迁移说明、常见问题。

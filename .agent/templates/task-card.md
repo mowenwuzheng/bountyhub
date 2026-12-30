@@ -49,7 +49,7 @@
 
 ```bash
 # 例：cd backend && mvn -q verify
-# 例：cd frontend && npm run lint && npm run type-check && npm run test:unit && npm run build
+# 例：cd frontend && npm run lint && npm run format:check && npm run test:unit && npm run build
 ```
 
 ## 历史

@@ -11,7 +11,7 @@
 | Owner | 接手 G4 的开发 AI（Backend） |
 | 开分支日期 | 2026-12-30 |
 | 基于提交 | `673938f`（main 最新，PR #7 合并提交） |
-| 状态 | 进行中（切片 1 实施完成，待用户验收确认） |
+| 状态 | 已合并（PR [#8](https://github.com/mowenwuzheng/bountyhub/pull/8) → `afb9303`，Squash；远端与本地分支已删除） |
 
 ## 2. 背景与目的
 
@@ -65,7 +65,7 @@ G4 Iteration 0 启动。T-161 规模 L（6 模块 + 网关 + Nacos/Redis/RabbitM
 - 用户 2026-12-30 验收通过（原话：「后端能启动的话验收当前分支」；验收时实测 `bh-iam` 启动 `/actuator/health` 200 UP）。
 - 提交：`15bae5a` `feat(shared): 后端多模块骨架与共享内核（T-161 切片 1）`（Refs: T-161；含上轮遗留的 XZ-3 合并提交号回填）。
 - PR：[#8](https://github.com/mowenwuzheng/bountyhub/pull/8)（标签 `size:exception`：骨架结构文件不可拆分，同 PR #3/#7 先例）。
-- 合并提交：合并后回填。
+- 合并提交：`afb9303`（Squash 合并至 main，分支已删除，本地已同步）。
 
 ## 10. 自查清单
 
@@ -74,4 +74,4 @@ G4 Iteration 0 启动。T-161 规模 L（6 模块 + 网关 + Nacos/Redis/RabbitM
 - [x] ArchUnit R1/R2/R3/R5/R7 骨架测试就位且通过
 - [x] `bh-iam` 可启动，`/actuator/health` 200 UP
 - [x] 无裸 `now()`（时间一律 `Clock`；`grep Instant.now()` 无业务代码命中）
-- [x] 变更包全部勾完并附证据后才请求验收（仅 PR 描述一项留待验收后）
+- [x] 变更包全部勾完并附证据后才请求验收；PR 描述已引用变更包并注明批准信息

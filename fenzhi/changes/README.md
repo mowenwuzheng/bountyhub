@@ -28,4 +28,5 @@
 
 | 变更包 | 分支 | 任务 / 需求 | 状态 | 备注 |
 | --- | --- | --- | --- | --- |
-| （待 G4 首张任务卡创建） | — | — | — | — |
+| [T-006-g3-db-schema.md](T-006-g3-db-schema.md) | `XZ-3` | T-006（G3 表结构与四服务 Flyway 迁移） | 已完成（PR [#7](https://github.com/mowenwuzheng/bountyhub/pull/7)） | 用户批准原话「执行，mysql数据库账号密码为：root/mowen；」；合并提交 `673938f` |
+| [T-161-01-backend-skeleton.md](T-161-01-backend-skeleton.md) | `XZ-4` | T-161 切片 1/3（后端多模块骨架与共享内核） | 已完成（PR [#8](https://github.com/mowenwuzheng/bountyhub/pull/8)） | 用户批准原话「执行」；合并提交 `afb9303`；切片 2/3 另起分支 |

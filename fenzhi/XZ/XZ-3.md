@@ -11,7 +11,7 @@
 | Owner | 接手 G3 的开发 AI（DBA 角色） |
 | 开分支日期 | 2026-12-30 |
 | 基于提交 | `b66ffc9`（main 最新） |
-| 状态 | 进行中（实施完成，待用户验收确认） |
+| 状态 | 已合并（PR [#7](https://github.com/mowenwuzheng/bountyhub/pull/7) → `673938f`，Squash；远端与本地分支已删除） |
 
 ## 2. 背景与目的
 

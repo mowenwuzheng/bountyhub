@@ -9,7 +9,7 @@
 | 分支记录 | `fenzhi/XZ/XZ-3.md` |
 | Owner | 接手 G3 的开发 AI（DBA 角色） |
 | 创建日期 | 2026-12-30 |
-| 状态 | 未开始（等待批准） |
+| 状态 | 已完成（已合并 PR [#7](https://github.com/mowenwuzheng/bountyhub/pull/7) → `673938f`） |
 | 变更类型 | 新增 feat（数据库迁移 + 表设计文档） |
 | 关联需求 | FR-01/05/07/19（种子、账本初签）、NFR-06（种子数据由 G3 提供）、NFR-10（附件表与清理字段）、PRD §6.4/§6.9、AC-23-01 |
 | 契约 / 设计 | `domain-model.md` §8（逻辑表清单）、`ARCHITECTURE.md` §1.1/§2.2/§5.2/§6/§7/§8、`ADR-0002`（MyBatis-Plus）、`ADR-0003`（BIGINT 自增、存储 key UUID）、`ADR-0010`（DATETIME(3) UTC、整型积分）、`api-contract.md` §2（枚举字典） |
@@ -94,7 +94,7 @@
 
 - [x] 分支记录已更新：`fenzhi/XZ/XZ-3.md`（§4 变更内容、§5 设计说明、§7 验证记录回填）
 - [x] Handoff 已写并引用本变更包：`docs/handoffs/H-006-g3-schema.md`
-- [ ] PR 描述引用本变更包，并勾选 PR 自查清单（在用户验收确认后才提交/开 PR）
+- [x] PR 描述引用本变更包，并勾选 PR 自查清单（PR #7 已引用）
 - [x] 无越权写入（`git diff --name-only` 核对）
 - [x] 回滚方式已写明（`git revert`；已迁移库按 `schema.md` §9 回滚说明）
 

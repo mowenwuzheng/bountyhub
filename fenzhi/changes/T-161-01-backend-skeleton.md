@@ -10,7 +10,7 @@
 | 分支记录 | `fenzhi/XZ/XZ-4.md` |
 | Owner | 接手 G4 的开发 AI（Backend） |
 | 创建日期 | 2026-12-30 |
-| 状态 | 未开始（等待批准） |
+| 状态 | 已完成（切片 1/3 已合并 PR [#8](https://github.com/mowenwuzheng/bountyhub/pull/8) → `afb9303`） |
 | 变更类型 | 新增 feat |
 | 关联需求 | NFR-04（健康检查）、NFR-07（domain 纯 POJO / ArchUnit）、ARCHITECTURE §4/§11、T-101 验收标准（错误响应结构、无裸 `now()`） |
 | 契约 / 设计 | `ARCHITECTURE.md` §1.2（Boot 4.2.x / SC 2026.0.x / Java 21 / Maven 3.10.x 基线）、§2.2（backend 目录与模块清单）、§2.3（包结构与命名）、§4（R1–R10）、§9（统一响应/错误码）；`api-contract.md` §1/§3 |
@@ -89,13 +89,13 @@
 - [x] 错误响应结构抽查：`GlobalExceptionHandlerTest` 断言 code/message/fieldErrors/traceId、500 不泄露内部细节（3 tests）
 - [x] TraceId：响应头 `X-Trace-Id: aa5e7f63…` 已生成（curl -D 实测）
 - [x] lint / 文档：markdownlint（改动 md）0 issues（提交前复跑）
-- [ ] CI：`ci-required` 绿（PR 后验证，届时后端 static/unit 首次实跑）
+- [x] CI：`ci-required` 绿（PR #8 实测：deps 48s / static 14s / unit 1–6 各 11–14s / unit-report 10s 全 pass，e2e 因暂无前端与 E2E 工程跳过，整轮约 3 分 20 秒）
 
 ## 6. 交付与收尾（完成或移交前勾选）
 
 - [x] 分支记录已更新：`fenzhi/XZ/XZ-4.md`
 - [x] Handoff 已写并引用本变更包：`docs/handoffs/H-007-g4-backend-skeleton.md`
-- [ ] PR 描述引用本变更包并注明用户批准信息（用户验收确认后才提交/开 PR）
+- [x] PR 描述引用本变更包并注明用户批准信息（PR #8 已引用，批准原话「执行」）
 - [x] 无越权写入（`git status --porcelain` 核对）
 - [x] 回滚方式已写明（`git revert`）
 

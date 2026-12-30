@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交付工作区 · BountyHub（B 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="b" data-page="M6">
+  <main class="page">
+    <section class="b-detail-hero mb-5">
+      <div class="crumb"><a href="N1.html">悬赏大厅</a><span class="sep">/</span><a href="N2.html">悬赏详情</a><span class="sep">/</span><span>交付工作区</span></div>
+      <div class="eyebrow" style="color:rgba(240,253,250,.7); position:relative; z-index:1">Delivery Workspace · 交付工作区</div>
+      <h1 class="h1 mt-2">修复 MyBatis-Plus 分页在 Spring Boot 3.2 的兼容问题</h1>
+      <div class="row row--wrap gap-3 mt-4" style="position:relative; z-index:1">
+        <span class="budget">1200<small>积分</small></span>
+        <span class="tag tag--teal">进行中</span>
+        <span class="chip" style="border-color:rgba(255,255,255,.28); background:rgba(255,255,255,.1); color:#F0FDFA">我的身份：承接者 · PARTY 双方可见</span>
+      </div>
+      <p class="small mt-3" style="position:relative; z-index:1; color:rgba(240,253,250,.75)">第 2 轮提交窗口 · 本轮交付截止 2027-01-05 18:00 · 发布者 苏晚晴</p>
+    </section>
+
+    <div class="callout callout--info mb-5">
+      <span>修改轮次上限 2，最多提交 <b>3 轮</b>，你已提交 <b>1 轮</b>。提交后进入待验收，<b>7 天内发布者未处理将自动验收通过</b>；用尽轮次后再被驳回将进入争议仲裁。</span>
+    </div>
+
+    <div class="grid grid--side-l">
+      <aside style="position:sticky; top:84px">
+        <section class="card mb-4">
+          <div class="card__head"><h3 class="h3">悬赏概览</h3></div>
+          <div class="card__body">
+            <dl class="kv">
+              <dt>悬赏</dt><dd><a class="link" href="N2.html">查看详情页</a></dd>
+              <dt>预算</dt><dd><b class="strong">1200 积分</b> <span class="small ter">已冻结</span></dd>
+              <dt>发布者</dt><dd><a class="link" href="N3.html">苏晚晴</a></dd>
+              <dt>修改轮次</dt><dd>已提交 1 / 最多 3 轮</dd>
+              <dt>本轮截止</dt><dd class="mono small">2027-01-05 18:00</dd>
+            </dl>
+            <div class="bar mt-4"><i style="width:33%"></i></div>
+            <p class="hint mt-2">第 2 轮 / 共 3 轮 · 已用 33%</p>
+          </div>
+        </section>
+
+        <section class="card card--tint mb-4">
+          <div class="card__body">
+            <h3 class="h3">遇到问题？</h3>
+            <p class="small muted mt-2">对验收结果有异议、发布者逾期不验收或已被终局驳回时，可申请仲裁。</p>
+            <a class="btn btn--danger-soft btn--block mt-3" href="M10.html">申请仲裁</a>
+            <p class="hint mt-3">仲裁期间悬赏进入「争议中」，交付与验收暂停。</p>
+          </div>
+        </section>
+
+        <p class="hint">本页为<b>承接者视角</b>：发布者看到「验收面板」；接单仲裁员为只读模式，仅能查看历史与下载附件。</p>
+      </aside>
+
+      <div class="col" style="gap:20px">
+        <section class="card">
+          <div class="card__body">
+            <div class="between row--wrap gap-2 mb-4">
+              <div>
+                <div class="eyebrow">Next Round</div>
+                <h2 class="h2 mt-2">提交第 2 轮交付</h2>
+              </div>
+              <span class="tag tag--blue">进行中</span>
+            </div>
+
+            <div class="field">
+              <div class="between">
+                <label class="label">上传附件 <span class="opt">可选 · 已选 3 / 5</span></label>
+                <span class="counter">待绑定 3 个 · 约 1.9 MB</span>
+              </div>
+              <div class="dropzone">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <div><b>拖拽文件到此处</b>，或 <span class="link">点击选择文件</span></div>
+                <div class="small ter">单轮最多 5 个 · 单文件 ≤ 20 MB · 单轮合计 ≤ 50 MB · 暂存 24 小时有效</div>
+                <div class="small ter">支持 pdf / doc / docx / ppt / pptx / xls / xlsx / txt / md / png / jpg / jpeg / webp / zip</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="between">
+                <label class="label">待绑定附件</label>
+                <span class="small ter">取消勾选则不随本轮提交</span>
+              </div>
+              <div class="col" style="gap:8px">
+                <div class="file-row">
+                  <input type="checkbox" checked aria-label="随本轮提交：分页修复说明.pdf">
+                  <span class="file-ico file-ico--pdf">PDF</span>
+                  <div class="grow"><div class="strong">分页修复说明.pdf</div><div class="small ter">1.2 MB · 10:24 上传 · 24 小时内有效</div></div>
+                  <a class="link link--muted small" href="#">删除</a>
+                </div>
+                <div class="file-row">
+                  <input type="checkbox" checked aria-label="随本轮提交：分页验证截图.png">
+                  <span class="file-ico file-ico--png">PNG</span>
+                  <div class="grow"><div class="strong">分页验证截图.png</div><div class="small ter">640 KB · 10:25 上传 · 24 小时内有效</div></div>
+                  <a class="link link--muted small" href="#">删除</a>
+                </div>
+                <div class="file-row">
+                  <input type="checkbox" checked aria-label="随本轮提交：变更补丁.zip">
+                  <span class="file-ico file-ico--zip">ZIP</span>
+                  <div class="grow"><div class="strong">变更补丁.zip</div><div class="small ter">18 KB · 10:26 上传 · 24 小时内有效</div></div>
+                  <a class="link link--muted small" href="#">删除</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="between">
+                <label class="label" for="bm6-note">交付说明 <span class="req">*</span></label>
+                <span class="counter">96 / 1000</span>
+              </div>
+              <textarea class="textarea" id="bm6-note" rows="4">已定位问题根源：Spring Boot 3.2 升级后需显式指定 DbType 并调整分页拦截器顺序；已补充单元测试与验证截图，详见压缩包内 README。</textarea>
+              <span class="hint">10–1000 字，必填。</span>
+            </div>
+
+            <div class="field">
+              <label class="label" for="bm6-link">交付链接 <span class="opt">可选</span></label>
+              <input class="input" id="bm6-link" type="url" value="https://gitee.com/linxz/bountyhub-pagination-fix/commit/8f3a2c1">
+              <span class="hint">以 http:// 或 https:// 开头，≤ 500 字符，会展示给发布者。</span>
+            </div>
+
+            <div class="callout callout--warn">
+              <span>本轮若再被驳回且已用尽轮次，将<b>终局驳回并自动进入争议仲裁</b>；提交后本轮内容不可修改。</span>
+            </div>
+
+            <div class="row row--between row--wrap gap-3 mt-5">
+              <span class="small muted">提交后进入待验收；已过本轮截止时间时提交面板会隐藏。</span>
+              <a class="btn btn--primary btn--lg" href="#">提交交付（第 2 轮）→</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__head">
+            <div>
+              <h2 class="h2">交付历史</h2>
+              <p class="small ter mt-2">按轮次倒序 · 共 1 轮</p>
+            </div>
+            <span class="tag tag--gray tag--plain">时间线</span>
+          </div>
+          <div class="card__body">
+            <div class="timeline">
+              <div class="tl-item">
+                <span class="tl-dot tl-dot--red"></span>
+                <div class="between row--wrap gap-2">
+                  <div class="row gap-2"><b class="h3">第 1 轮交付</b><span class="tag tag--red">已驳回</span></div>
+                  <span class="small ter">提交于 2026-12-28 16:40</span>
+                </div>
+                <p class="muted mt-3" style="white-space:pre-line">已完成分页插件升级，替换为 MyBatis-Plus 3.5.5 的 PaginationInnerInterceptor，并附上修改前后的对比截图与验证说明。</p>
+                <p class="small mt-3"><span class="ter">交付链接：</span><a class="link" href="#">https://gitee.com/linxz/bountyhub-pagination-fix/commit/3c1e9a4</a></p>
+                <div class="row row--wrap gap-2 mt-3">
+                  <span class="file-row" style="padding:8px 10px"><span class="file-ico file-ico--pdf" style="width:28px;height:28px">PDF</span><span class="small"><b>分页修复说明.pdf</b> · 1.1 MB</span><a class="link small" href="#">下载</a></span>
+                  <span class="file-row" style="padding:8px 10px"><span class="file-ico file-ico--png" style="width:28px;height:28px">PNG</span><span class="small"><b>分页验证截图.png</b> · 580 KB</span><a class="link small" href="#">下载</a></span>
+                </div>
+                <div class="callout callout--danger mt-4">
+                  <span><b>驳回理由</b>（发布者 苏晚晴 · 2026-12-29 10:05）：分页拦截器未设置 DbType，在 Spring Boot 3.2 下 total 仍为 0；请补充配置与单元测试后重新提交。</span>
+                </div>
+                <p class="hint mt-3">本次驳回未勾选「终局驳回」，你还有 2 次提交机会。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

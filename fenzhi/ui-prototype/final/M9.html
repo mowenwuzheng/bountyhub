@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的争议 · BountyHub（终选版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="final.css">
+  <link rel="stylesheet" href="motion.css">
+</head>
+<body data-variant="a" data-page="M9" data-mode="final">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">我的</div>
+        <h1 class="h1">我的争议</h1>
+        <p class="sub">查看你作为原告或被告参与的争议；裁决结果不可修改。</p>
+      </div>
+      <span class="tag tag--gray">一案一仲裁员 · 比例裁决 0–100%</span>
+    </div>
+
+    <div class="a-list-toolbar">
+      <div class="row gap-2 row--wrap">
+        <select class="select" aria-label="按状态筛选" style="width:140px">
+          <option>全部状态</option><option>待仲裁</option><option>仲裁中</option><option>已裁决</option>
+        </select>
+        <select class="select" aria-label="按来源筛选" style="width:160px">
+          <option>全部来源</option><option>承接者提起</option><option>终局驳回</option>
+        </select>
+        <span class="small ter">共 4 条</span>
+      </div>
+      <span class="small ter">争议详情不展示交付内容</span>
+    </div>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:96px">争议 ID</th><th style="min-width:230px">悬赏标题</th><th style="width:112px">来源</th>
+              <th style="width:96px">状态</th><th style="width:130px">我的身份</th><th style="width:96px">对方</th>
+              <th class="num" style="width:88px">裁决比例</th><th style="width:140px">创建时间</th><th class="right" style="width:104px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono small">D-2042</td>
+              <td><a class="cell-title" href="N2.html">修复 MyBatis-Plus 分页在 Spring Boot 3.2 的兼容问题</a></td>
+              <td>承接者提起</td>
+              <td><span class="tag tag--teal">仲裁中</span></td>
+              <td>原告（承接者）</td>
+              <td>苏晚晴</td>
+              <td class="num ter">—</td>
+              <td class="mono small">2026-12-29 09:12</td>
+              <td><div class="actions"><a class="link small" href="M10.html">查看详情</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">D-2047</td>
+              <td><a class="cell-title" href="N2.html">为按钮组件补充无障碍属性</a></td>
+              <td>承接者提起</td>
+              <td><span class="tag tag--green">已裁决</span></td>
+              <td>原告（承接者）</td>
+              <td>陈砚秋</td>
+              <td class="num"><b>25%</b></td>
+              <td class="mono small">2026-12-16 09:30</td>
+              <td><div class="actions"><a class="link small" href="M10.html">查看详情</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">D-2044</td>
+              <td><a class="cell-title" href="N2.html">编写接口幂等测试用例</a></td>
+              <td>承接者提起</td>
+              <td><span class="tag tag--amber">待仲裁</span></td>
+              <td>被告（发布者）</td>
+              <td>顾明远</td>
+              <td class="num ter">—</td>
+              <td class="mono small">2026-12-28 19:30</td>
+              <td><div class="actions"><a class="link small" href="M10.html">查看详情</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">D-2039</td>
+              <td><a class="cell-title" href="N2.html">升级 Vite 构建配置</a></td>
+              <td>终局驳回</td>
+              <td><span class="tag tag--green">已裁决</span></td>
+              <td>被告（发布者）</td>
+              <td>顾明远</td>
+              <td class="num"><b>0%</b></td>
+              <td class="mono small">2026-11-25 14:00</td>
+              <td><div class="actions"><a class="link small" href="M10.html">查看详情</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <nav class="pagination" aria-label="分页">
+      <span>共 4 条</span>
+      <div class="pg-list"><span class="pg is-off">‹</span><span class="pg is-on">1</span><span class="pg is-off">›</span></div>
+    </nav>
+  </main>
+  <script src="../assets/shell.js"></script>
+  <script src="app.js"></script>
+  <script src="motion.js"></script>
+</body>
+</html>

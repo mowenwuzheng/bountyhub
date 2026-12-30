@@ -1,0 +1,93 @@
+/* ==========================================================================
+   BountyHub 终选版 · 动效层（纯 CSS + IntersectionObserver，无外部依赖）
+   - 顶部淡入 + 滚动上浮渐显（fade-up）
+   - 页面/登录品牌区漂浮气泡（bubble）
+   - 按钮 / 筛选项点击水波（ripple）
+   - 数字滚动、进度条生长、卡片悬浮
+   由 motion.js 添加 html.has-motion 后生效；遵循 prefers-reduced-motion
+   ========================================================================== */
+
+/* 页面进入淡入 */
+body[data-mode="final"] { animation: bhPageIn .34s ease-out both; }
+@keyframes bhPageIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* 滚动渐显（从下往上 + 淡入） */
+.has-motion .reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity .62s cubic-bezier(.22, .61, .36, 1), transform .62s cubic-bezier(.22, .61, .36, 1);
+  will-change: opacity, transform;
+}
+.has-motion .reveal-item.reveal-row { transform: translate3d(0, 10px, 0); }
+.has-motion .reveal-item.is-in { opacity: 1; transform: translate3d(0, 0, 0); }
+
+/* 卡片悬浮微抬升 */
+.card--interactive, .a-bounty, .podium__card, .stat {
+  transition: transform .26s cubic-bezier(.22, .61, .36, 1), box-shadow .26s ease, border-color .26s ease;
+}
+.card--interactive:hover, .a-bounty:hover { transform: translateY(-4px); box-shadow: 0 16px 34px -20px rgba(15, 23, 42, .32); border-color: #BFDBFE; }
+.podium__card:hover { transform: translateY(-3px); }
+.stat:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -22px rgba(15, 23, 42, .3); }
+
+/* 点击水波 */
+.btn, .m8-filter__item, .a-top-links a, .a-side .side-link, .b-nav a, .b-subnav a, .chip { position: relative; overflow: hidden; }
+.motion-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .26;
+  transform: scale(0);
+  pointer-events: none;
+  animation: bhRipple .62s ease-out forwards;
+}
+@keyframes bhRipple { to { transform: scale(1); opacity: 0; } }
+
+/* 漂浮气泡（页面背景 / 登录品牌区 / 个人主页横幅） */
+body[data-mode="final"] main.page { position: relative; isolation: isolate; }
+body[data-mode="final"] main.page > *:not(.motion-orbs) { position: relative; z-index: 1; }
+.motion-orbs { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; border-radius: inherit; }
+.motion-orbs i {
+  position: absolute;
+  top: var(--top, 70%);
+  left: var(--left, 10%);
+  width: var(--size, 34px);
+  height: var(--size, 34px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .85), rgba(37, 99, 235, .12) 58%, rgba(37, 99, 235, .02) 100%);
+  border: 1px solid rgba(37, 99, 235, .12);
+  opacity: 0;
+  animation: bhBubble var(--dur, 16s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bhBubble {
+  0% { transform: translate3d(0, 26px, 0) scale(.9); opacity: 0; }
+  18% { opacity: .78; }
+  78% { opacity: .42; }
+  100% { transform: translate3d(var(--drift, 18px), calc(-1 * var(--rise, 180px)), 0) scale(1.08); opacity: 0; }
+}
+.motion-orbs--panel i, .motion-orbs--banner i {
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .95), rgba(96, 165, 250, .22) 58%, rgba(37, 99, 235, .03) 100%);
+  border-color: rgba(96, 165, 250, .22);
+}
+.motion-orbs--panel i { animation-duration: var(--dur, 15s); }
+
+/* 数字滚动 & 进度条生长 */
+.has-motion .bar i { transition: width .95s cubic-bezier(.22, .61, .36, 1); }
+
+/* 弹窗 / 遮罩进入 */
+.app-modal-backdrop { animation: bhFade .18s ease both; }
+.app-modal { animation: bhModalIn .24s cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes bhFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bhModalIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* 顶栏滚动阴影 */
+.a-topbar, .a-topnav, .b-top { transition: box-shadow .25s ease; }
+.is-scrolled { box-shadow: 0 8px 24px -18px rgba(15, 23, 42, .28); }
+
+/* 尊重系统“减少动态效果”设置 */
+@media (prefers-reduced-motion: reduce) {
+  body[data-mode="final"] { animation: none; }
+  .has-motion .reveal-item { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .motion-orbs, .motion-ripple { display: none !important; }
+  .has-motion .bar i { transition: none !important; }
+  .card--interactive, .a-bounty, .podium__card, .stat, .app-modal, .app-modal-backdrop { animation: none !important; transition: none !important; }
+}

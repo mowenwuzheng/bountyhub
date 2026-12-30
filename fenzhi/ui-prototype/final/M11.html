@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>仲裁队列 · BountyHub（终选版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="final.css">
+  <link rel="stylesheet" href="motion.css">
+</head>
+<body data-variant="a" data-page="M11" data-user="zhouya" data-mode="final">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">仲裁</div>
+        <h1 class="h1">仲裁队列</h1>
+        <p class="sub">待仲裁（全部）+ 我仲裁中的案件。接单后你将成为本案唯一仲裁员。</p>
+      </div>
+      <span class="tag tag--teal">仲裁员 · 周予安</span>
+    </div>
+
+    <div class="grid grid--3 mb-5">
+      <div class="card stat"><div class="stat__label">待接单</div><div class="stat__value">2<small>件</small></div><div class="stat__hint">先到先得，一案一仲裁员</div></div>
+      <div class="card stat"><div class="stat__label">我仲裁中</div><div class="stat__value">2<small>件</small></div><div class="stat__hint">需在争议详情中作出裁决</div></div>
+      <div class="card stat"><div class="stat__label">我已裁决</div><div class="stat__value">15<small>件</small></div><div class="stat__hint">裁决不可撤销、不可重裁</div></div>
+    </div>
+
+    <div class="a-list-toolbar">
+      <div class="row gap-2 row--wrap">
+        <span class="chip chip--on">待仲裁 2</span>
+        <span class="chip">仲裁中 2</span>
+        <span class="small ter">已裁决案件不在队列中展示，可从通知或争议详情查看</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:96px">争议 ID</th><th style="min-width:230px">悬赏标题</th><th style="width:102px">来源</th><th style="width:92px">状态</th>
+              <th style="width:80px">原告</th><th style="width:80px">被告</th><th style="width:110px">接单仲裁员</th><th style="width:140px">创建时间</th><th class="right" style="width:120px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono small">D-2053</td>
+              <td><a class="cell-title" href="#">编写 OpenAPI 契约一致性校验脚本</a><span class="cell-sub">预算 900 积分</span></td>
+              <td>终局驳回</td>
+              <td><span class="tag tag--amber">待仲裁</span></td>
+              <td>顾明远</td>
+              <td>陈砚秋</td>
+              <td class="ter">—</td>
+              <td class="mono small">2026-12-30 09:10</td>
+              <td><div class="actions"><a class="btn btn--primary btn--sm" href="M10.html">接单处理</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">D-2052</td>
+              <td><a class="cell-title" href="#">补全 BountyHub 中文使用文档与快速上手教程</a><span class="cell-sub">预算 800 积分</span></td>
+              <td>承接者提起</td>
+              <td><span class="tag tag--amber">待仲裁</span></td>
+              <td>宋知夏</td>
+              <td>何知远</td>
+              <td class="ter">—</td>
+              <td class="mono small">2026-12-29 22:40</td>
+              <td><div class="actions"><a class="btn btn--primary btn--sm" href="M10.html">接单处理</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">D-2042</td>
+              <td><a class="cell-title" href="#">修复 MyBatis-Plus 分页在 Spring Boot 3.2 的兼容问题</a><span class="cell-sub">预算 1200 积分</span></td>
+              <td>承接者提起</td>
+              <td><span class="tag tag--teal">仲裁中</span></td>
+              <td>林小舟</td>
+              <td>苏晚晴</td>
+              <td>周予安（我）</td>
+              <td class="mono small">2026-12-29 09:12</td>
+              <td><div class="actions"><a class="btn btn--secondary btn--sm" href="M10.html">继续处理</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">D-2041</td>
+              <td><a class="cell-title" href="#">实现悬赏到期扫描的定时任务</a><span class="cell-sub">预算 700 积分</span></td>
+              <td>终局驳回</td>
+              <td><span class="tag tag--teal">仲裁中</span></td>
+              <td>顾明远</td>
+              <td>沈青禾</td>
+              <td>周予安（我）</td>
+              <td class="mono small">2026-12-28 17:05</td>
+              <td><div class="actions"><a class="btn btn--secondary btn--sm" href="M10.html">继续处理</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <nav class="pagination" aria-label="分页">
+      <span>共 4 条</span>
+      <div class="pg-list"><span class="pg is-off">‹</span><span class="pg is-on">1</span><span class="pg is-off">›</span></div>
+    </nav>
+  </main>
+  <script src="../assets/shell.js"></script>
+  <script src="app.js"></script>
+  <script src="motion.js"></script>
+</body>
+</html>

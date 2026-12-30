@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用户管理 · BountyHub（终选版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="final.css">
+  <link rel="stylesheet" href="motion.css">
+</head>
+<body data-variant="a" data-page="A3" data-mode="final">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">管理后台</div>
+        <h1 class="h1">用户管理</h1>
+        <p class="sub">检索用户、启用或禁用账号、任命或撤销仲裁员。</p>
+      </div>
+    </div>
+
+    <section class="card filters mb-4" aria-label="筛选用户">
+      <div class="input-wrap">
+        <svg class="in-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" type="search" placeholder="用户名 / 昵称" aria-label="关键字">
+      </div>
+      <select class="select" aria-label="角色"><option>全部角色</option><option>成员</option><option>仲裁员</option><option>管理员</option></select>
+      <select class="select" aria-label="状态"><option>全部状态</option><option>正常</option><option>禁用</option></select>
+      <button class="btn btn--primary btn--sm" type="button">查询</button>
+      <button class="btn btn--ghost btn--sm" type="button">重置</button>
+      <span class="spacer"></span>
+      <span class="small ter">共 128 位用户</span>
+    </section>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:70px">ID</th><th style="width:120px">用户名</th><th style="width:110px">昵称</th><th>邮箱</th>
+              <th style="width:150px">角色</th><th style="width:90px">状态</th><th style="width:140px">注册时间</th><th class="right" style="width:220px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono small">1001</td><td class="mono small">admin</td><td>admin</td><td class="small">admin@bountyhub.local</td>
+              <td><span class="tag tag--blue">管理员</span></td><td><span class="tag tag--green">正常</span></td><td class="mono small">2026-11-01 09:00</td>
+              <td><div class="actions"><span class="btn btn--ghost btn--sm is-disabled" title="不能禁用自己">禁用</span></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">1002</td><td class="mono small">linxz</td><td>林小舟</td><td class="small">linxz@example.com</td>
+              <td><span class="tag tag--gray">成员</span></td><td><span class="tag tag--green">正常</span></td><td class="mono small">2026-11-20 09:00</td>
+              <td><div class="actions"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">任命为仲裁员</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">1003</td><td class="mono small">zhouya</td><td>周予安</td><td class="small">zhouya@example.com</td>
+              <td><span class="tag tag--gray">成员</span><span class="tag tag--teal" style="margin-left:4px">仲裁员</span></td><td><span class="tag tag--green">正常</span></td><td class="mono small">2026-11-05 09:10</td>
+              <td><div class="actions"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">撤销仲裁员</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">1004</td><td class="mono small">chenyq</td><td>陈砚秋</td><td class="small">chen@example.com</td>
+              <td><span class="tag tag--gray">成员</span></td><td><span class="tag tag--green">正常</span></td><td class="mono small">2026-11-02 10:20</td>
+              <td><div class="actions"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">任命为仲裁员</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">1005</td><td class="mono small">suwq</td><td>苏晚晴</td><td class="small">su@example.com</td>
+              <td><span class="tag tag--gray">成员</span></td><td><span class="tag tag--green">正常</span></td><td class="mono small">2026-11-03 11:30</td>
+              <td><div class="actions"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">任命为仲裁员</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">1006</td><td class="mono small">hezy</td><td>何知远</td><td class="small">he@example.com</td>
+              <td><span class="tag tag--gray">成员</span></td><td><span class="tag tag--green">正常</span></td><td class="mono small">2026-11-06 14:00</td>
+              <td><div class="actions"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">任命为仲裁员</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">1007</td><td class="mono small">shenqh</td><td>沈青禾</td><td class="small">shen@example.com</td>
+              <td><span class="tag tag--gray">成员</span></td><td><span class="tag tag--green">正常</span></td><td class="mono small">2026-11-08 16:45</td>
+              <td><div class="actions"><a class="link small" style="color:var(--danger-strong)" href="#">禁用</a><a class="link small" href="#">任命为仲裁员</a></div></td>
+            </tr>
+            <tr>
+              <td class="mono small">1008</td><td class="mono small">gumy</td><td>顾明远</td><td class="small">gu@example.com</td>
+              <td><span class="tag tag--gray">成员</span></td><td><span class="tag tag--red">禁用</span></td><td class="mono small">2026-11-12 09:25</td>
+              <td><div class="actions"><a class="link small" href="#">启用</a><a class="link small" href="#">任命为仲裁员</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <nav class="pagination" aria-label="分页">
+      <span>共 128 条 · 每页 10 条</span>
+      <div class="pg-list"><span class="pg is-off">‹</span><span class="pg is-on">1</span><a class="pg" href="#">2</a><a class="pg" href="#">3</a><span class="pg">…</span><a class="pg" href="#">13</a><a class="pg" href="#">›</a></div>
+    </nav>
+
+    <p class="hint mt-3">禁用后该用户将无法登录，既有登录状态立即失效；不能禁用当前登录的管理员自己；仍有仲裁中案件的仲裁员不可撤销。</p>
+  </main>
+  <script src="../assets/shell.js"></script>
+  <script src="app.js"></script>
+  <script src="motion.js"></script>
+</body>
+</html>

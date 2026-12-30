@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BountyHub · UI 原型总览（23 个页面 × 2 版式）</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+    :root {
+      --ink: #1C1917; --ink-2: #57534E; --ink-3: #78716C;
+      --paper: #FAF9F6; --card: #FFFFFF; --line: #E7E5E4;
+      --teal: #0F766E; --teal-dark: #134E4A; --teal-soft: #E7F6F4;
+      --blue: #2563EB; --blue-soft: #EFF6FF; --blue-dark: #1E3A8A;
+      --orange: #C2410C;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; font-size: 14px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    .top { border-bottom: 1px solid var(--line); background: rgba(250, 249, 246, .9); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 20; }
+    .top__in { height: 62px; display: flex; align-items: center; gap: 20px; }
+    .logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; letter-spacing: -.02em; }
+    .logo i { width: 28px; height: 28px; border-radius: 9px; background: var(--teal); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 14px; }
+    .top nav { display: flex; gap: 4px; margin-left: 8px; flex: 1; }
+    .top nav a { padding: 6px 12px; border-radius: 999px; color: var(--ink-2); font-size: 13px; }
+    .top nav a:hover { background: #EFEDE6; color: var(--ink); }
+    .top .tagline { font-size: 12px; color: var(--ink-3); }
+
+    .hero { padding: 56px 0 32px; }
+    .hero .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--teal); text-transform: uppercase; }
+    .hero h1 { margin: 12px 0 10px; font-size: 46px; line-height: 1.12; letter-spacing: -.04em; font-weight: 800; max-width: 760px; }
+    .hero h1 em { font-style: normal; color: var(--teal); }
+    .hero p.lead { margin: 0; max-width: 660px; color: var(--ink-2); font-size: 16px; }
+    .hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 12px; color: var(--ink-2); }
+    .pill b { color: var(--ink); font-weight: 700; }
+    .pill--teal { background: var(--teal-soft); border-color: #99D9D2; color: #115E59; }
+    .pill--blue { background: var(--blue-soft); border-color: #BFDBFE; color: #1E40AF; }
+
+    /* 终选版入口 */
+    .final-entry { padding: 8px 0 4px; }
+    .final-card { display: grid; grid-template-columns: 1.35fr .95fr; gap: 24px; padding: 26px 28px; border-radius: 20px; background: linear-gradient(150deg, #1E3A8A, #2563EB 66%, #1D4ED8); color: #EFF6FF; box-shadow: 0 24px 48px -30px rgba(30, 58, 138, .6); }
+    .final-card .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #BFDBFE; }
+    .final-card h2 { margin: 8px 0; font-size: 24px; line-height: 1.32; letter-spacing: -.02em; }
+    .final-card p { margin: 0; color: rgba(239, 246, 255, .84); font-size: 13px; max-width: 620px; }
+    .final-btn { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 999px; background: #fff; color: #1D4ED8; font-weight: 700; font-size: 14px; margin-top: 16px; }
+    .final-btn:hover { background: #EFF6FF; }
+    .final-map { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); border-radius: 14px; padding: 14px 16px; font-size: 12px; line-height: 1.85; color: #EFF6FF; align-self: center; }
+    .final-map .k { display: inline-block; min-width: 58px; color: #BFDBFE; font-weight: 700; }
+    .final-map b { color: #fff; }
+    @media (max-width: 820px) { .final-card { grid-template-columns: 1fr; } }
+
+    section { padding: 30px 0; }
+    .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+    .sec-head h2 { margin: 0; font-size: 24px; letter-spacing: -.02em; font-weight: 800; }
+    .sec-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 13px; }
+
+    /* 两套版式对比 */
+    .variants { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .variant { background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+    .variant__head { padding: 22px 24px 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .variant__head .letter { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff; flex: none; }
+    .variant--a .letter { background: var(--blue); }
+    .variant--b .letter { background: var(--teal); }
+    .variant__head h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+    .variant__head .sub { color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+    .variant__mock { margin: 0 24px; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; height: 138px; position: relative; }
+    .variant--a .variant__mock { background: #F1F5F9; }
+    .variant--b .variant__mock { background: #FAF9F6; }
+    .mock-a__top { height: 22px; background: #fff; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; gap: 5px; padding: 0 8px; }
+    .mock-a__top i { width: 5px; height: 5px; border-radius: 50%; background: #CBD5E1; }
+    .mock-a__top i:first-child { width: 44px; height: 6px; border-radius: 3px; background: #2563EB; margin-right: auto; }
+    .mock-a__body { display: flex; height: calc(100% - 22px); }
+    .mock-a__side { width: 54px; background: #fff; border-right: 1px solid #E2E8F0; padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; }
+    .mock-a__side i { height: 5px; border-radius: 2px; background: #CBD5E1; }
+    .mock-a__side i:nth-child(2) { background: #2563EB; }
+    .mock-a__main { flex: 1; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+    .mock-a__main i { height: 30px; border-radius: 4px; background: #fff; border: 1px solid #E2E8F0; }
+    .mock-b__top { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+    .mock-b__top i { width: 34px; height: 5px; border-radius: 3px; background: #D6D3D1; }
+    .mock-b__top i:first-child { width: 42px; height: 8px; border-radius: 4px; background: #0F766E; margin-right: auto; }
+    .mock-b__hero { margin: 4px 12px 6px; height: 26px; border-radius: 8px; background: #0F766E; opacity: .9; }
+    .mock-b__row { margin: 0 12px; display: grid; grid-template-columns: 30px 1fr; gap: 6px; }
+    .mock-b__row i { height: 40px; border-radius: 8px; background: #fff; border: 1px solid #E7E5E4; }
+    .mock-b__row i:first-child { background: #F5F3EE; }
+    .variant__body { padding: 16px 24px 20px; }
+    .variant__body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); }
+    .variant__body li::before { content: "—"; color: var(--ink-3); margin-right: 6px; }
+    .swatches { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+    .sw { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-3); font-family: ui-monospace, Consolas, monospace; }
+    .sw b { width: 18px; height: 18px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .08); display: inline-block; }
+    .variant__foot { margin-top: auto; padding: 14px 24px 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .vbtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .vbtn:hover { border-color: var(--ink-3); }
+    .vbtn--a { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .vbtn--a:hover { background: #1D4ED8; border-color: #1D4ED8; }
+    .vbtn--b { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .vbtn--b:hover { background: #115E59; border-color: #115E59; }
+
+    /* 页面清单 */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .fbtn { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-size: 13px; cursor: pointer; }
+    .fbtn.is-on { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+    .filters .count { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+    .group { margin-bottom: 22px; }
+    .group__title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--ink-3); margin-bottom: 8px; }
+    .group__title span { height: 1px; flex: 1; background: var(--line); }
+    .plist { display: grid; gap: 8px; }
+    .prow { display: grid; grid-template-columns: 46px 1.4fr 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; transition: border-color .15s, transform .15s; }
+    .prow:hover { border-color: #CFCBC4; transform: translateY(-1px); }
+    .prow .code { width: 38px; height: 38px; border-radius: 11px; background: #F5F3EE; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--ink-2); letter-spacing: .02em; }
+    .prow .name { font-weight: 700; font-size: 14px; }
+    .prow .name small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+    .prow .route { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink-3); }
+    .prow .links { display: flex; gap: 6px; }
+    .prow .links a { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
+    .prow .links a:hover { text-decoration: none; }
+    .prow .links a.va { background: var(--blue-soft); border-color: #BFDBFE; color: #1E40AF; }
+    .prow .links a.vb { background: var(--teal-soft); border-color: #99D9D2; color: #115E59; }
+    .prow.is-hidden { display: none; }
+    .prow.is-todo { background: #FAF9F6; border-style: dashed; }
+    .prow.is-todo:hover { border-color: var(--line); transform: none; }
+    .prow.is-todo .code { background: #EFECE6; color: var(--ink-3); }
+    .prow.is-todo .name { color: var(--ink-2); }
+    .prow .links .soon { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px dashed #CFCBC4; color: var(--ink-3); background: #F5F3EE; white-space: nowrap; }
+    .scope-note { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; background: var(--teal-soft); border: 1px solid #99D9D2; font-size: 13px; color: #115E59; line-height: 1.65; }
+    .scope-note b { font-weight: 700; }
+
+    /* 组件与配色 */
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; }
+    .panel h3 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.01em; }
+    .panel p.desc { margin: 0 0 14px; color: var(--ink-2); font-size: 13px; }
+    .tokens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .token { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--ink-2); }
+    .token i { width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(0, 0, 0, .08); flex: none; }
+    .token b { display: block; color: var(--ink); font-weight: 600; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+    .comp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .t-blue { background: #EFF6FF; color: #1E40AF; } .t-amber { background: #FFFBEB; color: #B45309; }
+    .t-green { background: #F0FDF4; color: #15803D; } .t-red { background: #FEF2F2; color: #B91C1C; }
+    .t-teal { background: #E7F6F4; color: #0F766E; } .t-gray { background: #F5F5F4; color: #57534E; }
+    .demo-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 8px; background: #2563EB; color: #fff; font-weight: 600; font-size: 13px; }
+    .demo-btn--b { border-radius: 999px; background: #0F766E; }
+    .demo-btn--ghost { background: transparent; border: 1px solid #D6D3D1; color: #1C1917; }
+    .demo-input { height: 36px; border: 1px solid #D6D3D1; border-radius: 10px; padding: 0 12px; display: flex; align-items: center; color: #A8A29E; font-size: 13px; flex: 1; min-width: 140px; background: #fff; }
+
+    /* 来源 */
+    .src-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .src { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+    .src h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .02em; color: var(--ink-3); font-weight: 700; text-transform: uppercase; }
+    .src ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 13px; }
+    .src li b { display: block; font-weight: 600; color: var(--ink); }
+    .src li span { color: var(--ink-2); font-size: 12px; }
+    .src a { color: var(--teal); font-size: 12px; word-break: break-all; }
+    .src a:hover { text-decoration: underline; }
+
+    footer { margin-top: 28px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .variants, .two { grid-template-columns: 1fr; }
+      .src-grid { grid-template-columns: 1fr; }
+      .prow { grid-template-columns: 42px 1fr; }
+      .prow .route { grid-column: 2; }
+      .prow .links { grid-column: 2; }
+      .hero h1 { font-size: 34px; }
+      .top nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="logo" href="index.html"><i>B</i>BountyHub · UI 原型</a>
+      <nav>
+        <a href="#variants">两套版式</a>
+        <a href="#pages">页面清单</a>
+        <a href="#tokens">配色与组件</a>
+        <a href="#sources">调研来源</a>
+      </nav>
+      <span class="tagline">T-008 · XZ-1 · 2026-12-30</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">UI Prototype · 可点击的静态 HTML</div>
+        <h1>每个页面，<em>两种版式</em>。<br>挑一套你喜欢的，再细化。</h1>
+        <p class="lead">按 <code>docs/02-design/page-flow.md</code> 的 23 个路由（含 403 / 404），<b>全部 23 个页面</b>（含 M5 编辑草稿、M6 交付工作区、M10 争议详情）均为 A、B 两份不同版式与配色的 HTML。纯静态、无构建依赖，双击即可查看；右下角浮条可在同一页面的 A/B 版之间切换。</p>
+        <div class="meta">
+          <span class="pill pill--teal"><b>23</b> 个页面</span>
+          <span class="pill pill--blue"><b>2</b> 套版式</span>
+          <span class="pill"><b>46</b> 个 HTML 文件</span>
+          <span class="pill pill--amber"><b>M5 / M6 / M10</b> 已补齐</span>
+          <span class="pill">基准宽度 1440 · 适配 1024</span>
+          <span class="pill">内容与路由取自 G2 设计文档</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-entry" id="final">
+      <div class="wrap">
+        <div class="final-card">
+          <div>
+            <div class="eyebrow">FINAL MIX · 终选版</div>
+            <h2>按你的挑选完成混搭：主色统一为 A 版的偏蓝，B 版保留排版只把绿改蓝</h2>
+            <p>23 个页面已合并到 <code>final/</code> 目录；按钮、筛选、表单和页面跳转均已接通，可按“悬赏大厅 → 详情申请 → 登录 → 工作台 → 交付 / 钱包 / 通知 / 争议仲裁”等路径直接体验，右下角浮条支持“重置演示”。</p>
+            <a class="final-btn" href="final/N1.html">进入终选版 →</a>
+          </div>
+          <div class="final-map">
+            <div><span class="k">A 版</span>悬赏大厅 N1 / 悬赏详情 N2 / 工作台 M1–M3 / 创建与编辑 M4·M5 / 交付 M6 / 钱包 M7 / 争议 M9·M10 / 仲裁 M11 / 管理 A1–A3 / 403·404</div>
+            <div><span class="k">B 改蓝</span>个人主页 N3 / 排行榜 N4 / 登录 L1 / 注册 L2 / 个人设置 M12（内容用 B，外壳套 A 侧栏）</div>
+            <div><span class="k">混合</span>通知中心 M8：A 版主体 + B 版左侧分类筛选与“仅看未读”开关</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="variants">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>两套版式</h2>
+            <p>布局骨架、色彩、圆角与密度都不同；不是同一页面换色。</p>
+          </div>
+        </div>
+        <div class="variants">
+          <article class="variant variant--a">
+            <div class="variant__head">
+              <div>
+                <h3>A 版 · 墨蓝工作台</h3>
+                <div class="sub">经典 B 端 · 左侧栏 + 顶栏 · 信息密度较高</div>
+              </div>
+              <span class="letter">A</span>
+            </div>
+            <div class="variant__mock" aria-hidden="true">
+              <div class="mock-a__top"><i></i><i></i><i></i><i></i></div>
+              <div class="mock-a__body">
+                <div class="mock-a__side"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="mock-a__main"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="variant__body">
+              <ul>
+                <li>公开页：顶部白色导航条；工作台：240px 白色侧栏 + 56px 顶栏；管理端：深蓝侧栏</li>
+                <li>沿用 <code>design-tokens.md</code>：主色 <code>#2563EB</code>、灰底白卡片、1px 边框、8px 圆角</li>
+                <li>列表页以表格 / 双列卡片为主，信息密度高、贴近 Element Plus 风格</li>
+                <li>适合：追求稳重、开发最省事、与既有规范最一致</li>
+              </ul>
+              <div class="swatches">
+                <span class="sw"><b style="background:#2563EB"></b>#2563EB</span>
+                <span class="sw"><b style="background:#F1F5F9"></b>#F1F5F9</span>
+                <span class="sw"><b style="background:#0F172A"></b>#0F172A</span>
+                <span class="sw"><b style="background:#DC2626"></b>#DC2626</span>
+              </div>
+            </div>
+            <div class="variant__foot">
+              <a class="vbtn vbtn--a" href="v1/N1.html">看 A 版示例：N1 悬赏大厅 →</a>
+              <a class="vbtn" href="v1/M1.html">M1 工作台</a>
+              <a class="vbtn" href="v1/M6.html">M6 交付工作区</a>
+            </div>
+          </article>
+
+          <article class="variant variant--b">
+            <div class="variant__head">
+              <div>
+                <h3>B 版 · 清岚卡片流</h3>
+                <div class="sub">现代卡片流 · 顶部导航 + 大留白 · 墨绿 / 暖白 / 橘</div>
+              </div>
+              <span class="letter">B</span>
+            </div>
+            <div class="variant__mock" aria-hidden="true">
+              <div class="mock-b__top"><i></i><i></i><i></i><i></i></div>
+              <div class="mock-b__hero"></div>
+              <div class="mock-b__row"><i></i><i></i></div>
+            </div>
+            <div class="variant__body">
+              <ul>
+                <li>无侧栏：顶栏胶囊导航 + 二级胶囊菜单；管理端用 76px 墨绿图标栏</li>
+                <li>令牌：主色 <code>#0F766E</code>、暖白底 <code>#FAF9F6</code>、强调 <code>#C2410C</code>、18px 大圆角、细描边</li>
+                <li>部分页面换结构：N1 左侧筛选栏、N2 墨绿预算头卡、M2 卡片流、M3 看板、M6 双栏时间线、M10 单列 + 裁决弹窗、N4 领奖台、L1 分屏</li>
+                <li>适合：想更有产品辨识度、偏现代 SaaS / 开源社区气质</li>
+              </ul>
+              <div class="swatches">
+                <span class="sw"><b style="background:#0F766E"></b>#0F766E</span>
+                <span class="sw"><b style="background:#FAF9F6"></b>#FAF9F6</span>
+                <span class="sw"><b style="background:#1C1917"></b>#1C1917</span>
+                <span class="sw"><b style="background:#C2410C"></b>#C2410C</span>
+              </div>
+            </div>
+            <div class="variant__foot">
+              <a class="vbtn vbtn--b" href="v2/N1.html">看 B 版示例：N1 悬赏大厅 →</a>
+              <a class="vbtn" href="v2/M1.html">M1 工作台</a>
+              <a class="vbtn" href="v2/M6.html">M6 交付工作区</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pages">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>页面清单（23）</h2>
+            <p>每一行两个按钮：A 版（蓝）/ B 版（绿），点开即看对应 HTML。</p>
+          </div>
+        </div>
+
+        <p class="scope-note"><b>已全部补齐：</b>23 个路由 × 2 套版式 = 46 个 HTML（含 M5 编辑草稿、M6 交付工作区、M10 争议详情）。其中 M6 以<b>承接者视角</b>展示（含提交交付面板 + 历史时间线），发布者验收面板与仲裁员只读模式在同一页按角色隐藏写操作；M10 以<b>接单仲裁员视角</b>展示（不含交付内容，只提供只读入口与裁决）。</p>
+
+        <div class="filters" role="tablist" aria-label="按分组筛选页面">
+          <button class="fbtn is-on" data-group="all">全部 23</button>
+          <button class="fbtn" data-group="public">公开 4</button>
+          <button class="fbtn" data-group="auth">账户 2</button>
+          <button class="fbtn" data-group="member">工作台与业务 12</button>
+          <button class="fbtn" data-group="admin">管理后台 3</button>
+          <button class="fbtn" data-group="error">异常 2</button>
+          <span class="count" id="shownCount">当前显示 23 / 23</span>
+        </div>
+
+        <div class="group" data-group="public">
+          <div class="group__title">公开页面（PublicLayout）<span></span></div>
+          <div class="plist">
+            <div class="prow" data-group="public"><span class="code">N1</span><span class="name">悬赏大厅<small>筛选 + 悬赏列表 + 分页；未登录访客视角</small></span><span class="route">/bounties</span><span class="links"><a class="va" href="v1/N1.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/N1.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="public"><span class="code">N2</span><span class="name">悬赏详情<small>预算 / 规则 / 时间节点 / 发布者 / 申请入口</small></span><span class="route">/bounties/:bountyId</span><span class="links"><a class="va" href="v1/N2.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/N2.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="public"><span class="code">N3</span><span class="name">个人主页<small>成员公开信誉、履约数据与近期变动</small></span><span class="route">/users/:userId</span><span class="links"><a class="va" href="v1/N3.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/N3.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="public"><span class="code">N4</span><span class="name">信誉排行榜<small>Should · 按信誉分 → 承接完成数 → 用户 ID</small></span><span class="route">/leaderboard</span><span class="links"><a class="va" href="v1/N4.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/N4.html" target="_blank" rel="noopener">B 版</a></span></div>
+          </div>
+        </div>
+
+        <div class="group" data-group="auth">
+          <div class="group__title">账户页面（极简布局）<span></span></div>
+          <div class="plist">
+            <div class="prow" data-group="auth"><span class="code">L1</span><span class="name">登录<small>用户名 + 密码；演示账号提示 admin / mowen</small></span><span class="route">/login</span><span class="links"><a class="va" href="v1/L1.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/L1.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="auth"><span class="code">L2</span><span class="name">注册<small>用户名 / 邮箱 / 密码 / 确认密码；赠 1000 演示积分说明</small></span><span class="route">/register</span><span class="links"><a class="va" href="v1/L2.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/L2.html" target="_blank" rel="noopener">B 版</a></span></div>
+          </div>
+        </div>
+
+        <div class="group" data-group="member">
+          <div class="group__title">成员页面（MemberLayout · 当前用户：林小舟）<span></span></div>
+          <div class="plist">
+            <div class="prow" data-group="member"><span class="code">M1</span><span class="name">工作台 · 我发布的<small>含草稿、招募中、争议中、已取消</small></span><span class="route">/dashboard/published</span><span class="links"><a class="va" href="v1/M1.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M1.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M2</span><span class="name">工作台 · 我申请的<small>申请说明摘要、申请状态、悬赏状态</small></span><span class="route">/dashboard/applied</span><span class="links"><a class="va" href="v1/M2.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M2.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M3</span><span class="name">工作台 · 我承接的<small>进行中 / 待验收 / 已完成；A 表格，B 看板</small></span><span class="route">/dashboard/assigned</span><span class="links"><a class="va" href="v1/M3.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M3.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M4</span><span class="name">创建悬赏草稿<small>填写表单 + 预算 / 时间校验 + 右侧摘要（A）/ 步骤卡（B）</small></span><span class="route">/bounties/new</span><span class="links"><a class="va" href="v1/M4.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M4.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M5</span><span class="name">编辑悬赏草稿<small>已回填数据的编辑态（DRAFT）+ 发布二次确认提示</small></span><span class="route">/bounties/:bountyId/edit</span><span class="links"><a class="va" href="v1/M5.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M5.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M6</span><span class="name">交付工作区<small>附件上传 / 提交交付 / 验收与驳回 / 历史时间线（承接者视角）</small></span><span class="route">/bounties/:bountyId/delivery</span><span class="links"><a class="va" href="v1/M6.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M6.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M7</span><span class="name">钱包与流水<small>可用 / 冻结 / 总积分 + 流水明细</small></span><span class="route">/wallet</span><span class="links"><a class="va" href="v1/M7.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M7.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M8</span><span class="name">通知中心<small>未读筛选、全部已读、通知列表与跳转</small></span><span class="route">/notifications</span><span class="links"><a class="va" href="v1/M8.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M8.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M9</span><span class="name">我的争议<small>当事人视角：状态、我的身份、裁决比例</small></span><span class="route">/disputes</span><span class="links"><a class="va" href="v1/M9.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M9.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M10</span><span class="name">争议详情<small>接单仲裁员视角：陈述 + 裁决弹窗 + 只读交付入口（不含交付内容）</small></span><span class="route">/disputes/:disputeId</span><span class="links"><a class="va" href="v1/M10.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M10.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M11</span><span class="name">仲裁队列<small>仲裁员视角：待接单 + 我仲裁中的案件</small></span><span class="route">/disputes/queue</span><span class="links"><a class="va" href="v1/M11.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M11.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="member"><span class="code">M12</span><span class="name">个人设置<small>昵称 / 简介 / 头像 URL / 技能标签 + 只读账号信息</small></span><span class="route">/settings/profile</span><span class="links"><a class="va" href="v1/M12.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/M12.html" target="_blank" rel="noopener">B 版</a></span></div>
+          </div>
+        </div>
+
+        <div class="group" data-group="admin">
+          <div class="group__title">管理后台（AdminLayout · 当前用户：admin）<span></span></div>
+          <div class="plist">
+            <div class="prow" data-group="admin"><span class="code">A1</span><span class="name">管理概览<small>指标卡 + 悬赏状态分布 + 争议统计 + 运维操作折叠区</small></span><span class="route">/admin/overview</span><span class="links"><a class="va" href="v1/A1.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/A1.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="admin"><span class="code">A2</span><span class="name">分类管理<small>新增 / 编辑 / 启停；无删除入口</small></span><span class="route">/admin/categories</span><span class="links"><a class="va" href="v1/A2.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/A2.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="admin"><span class="code">A3</span><span class="name">用户管理<small>筛选、禁用 / 启用、任命 / 撤销仲裁员</small></span><span class="route">/admin/users</span><span class="links"><a class="va" href="v1/A3.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/A3.html" target="_blank" rel="noopener">B 版</a></span></div>
+          </div>
+        </div>
+
+        <div class="group" data-group="error">
+          <div class="group__title">异常页（极简布局）<span></span></div>
+          <div class="plist">
+            <div class="prow" data-group="error"><span class="code">E1</span><span class="name">403 无权限<small>当前账号没有访问该页面的权限</small></span><span class="route">/403</span><span class="links"><a class="va" href="v1/E1.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/E1.html" target="_blank" rel="noopener">B 版</a></span></div>
+            <div class="prow" data-group="error"><span class="code">E2</span><span class="name">404 未找到<small>不区分“不存在”与“无权查看”</small></span><span class="route">/404 及 * 兜底</span><span class="links"><a class="va" href="v1/E2.html" target="_blank" rel="noopener">A 版</a><a class="vb" href="v2/E2.html" target="_blank" rel="noopener">B 版</a></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>配色与组件速览</h2>
+            <p>两套主题的令牌都在 <code>assets/base.css</code> 里按 <code>body[data-variant]</code> 切换。</p>
+          </div>
+        </div>
+        <div class="two">
+          <div class="panel">
+            <h3>A 版令牌</h3>
+            <p class="desc">60-30-10：灰底与白色表面约 60%，深色文字与边框约 30%，蓝色只用于主操作 / 链接 / 选中。</p>
+            <div class="tokens">
+              <span class="token"><i style="background:#2563EB"></i><span><b>primary</b>主操作 · 链接 · 选中</span></span>
+              <span class="token"><i style="background:#1D4ED8"></i><span><b>primary-hover</b>悬停</span></span>
+              <span class="token"><i style="background:#EFF6FF"></i><span><b>primary-soft</b>浅底标签</span></span>
+              <span class="token"><i style="background:#0F172A"></i><span><b>text</b>标题 / 正文</span></span>
+              <span class="token"><i style="background:#475569"></i><span><b>text-2</b>辅助文字</span></span>
+              <span class="token"><i style="background:#E2E8F0"></i><span><b>border</b>描边 / 分割线</span></span>
+              <span class="token"><i style="background:#F1F5F9"></i><span><b>bg</b>页面底色</span></span>
+              <span class="token"><i style="background:#15803D"></i><span><b>success</b>成功 / 已完成</span></span>
+              <span class="token"><i style="background:#B45309"></i><span><b>warning</b>待验收 / 待处理</span></span>
+              <span class="token"><i style="background:#DC2626"></i><span><b>danger</b>争议 / 危险操作</span></span>
+              <span class="token"><i style="background:#0E7490"></i><span><b>info</b>进行中 / 仲裁中</span></span>
+              <span class="token"><i style="background:#6D28D9"></i><span><b>violet</b>设计 / 次要标签</span></span>
+            </div>
+            <div class="comp-row mt-4" style="margin-top:16px">
+              <span class="demo-btn">发布悬赏</span>
+              <span class="demo-btn demo-btn--ghost">保存草稿</span>
+              <div class="demo-input">输入框 · 高 36px · 圆角 6px</div>
+            </div>
+            <div class="comp-row">
+              <span class="tag t-blue">招募中</span><span class="tag t-amber">待验收</span><span class="tag t-green">已完成</span><span class="tag t-red">争议中</span><span class="tag t-teal">仲裁中</span><span class="tag t-gray">已取消</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>B 版令牌</h3>
+            <p class="desc">60-30-10：暖白底约 60%，墨色文字与卡片约 30%，墨绿为主、橘色仅少量强调（主 CTA / 高亮数字）。</p>
+            <div class="tokens">
+              <span class="token"><i style="background:#0F766E"></i><span><b>primary</b>品牌 · 主操作</span></span>
+              <span class="token"><i style="background:#115E59"></i><span><b>primary-hover</b>悬停</span></span>
+              <span class="token"><i style="background:#E7F6F4"></i><span><b>primary-soft</b>浅底</span></span>
+              <span class="token"><i style="background:#C2410C"></i><span><b>accent</b>少量强调</span></span>
+              <span class="token"><i style="background:#1C1917"></i><span><b>text</b>标题 / 正文</span></span>
+              <span class="token"><i style="background:#57534E"></i><span><b>text-2</b>辅助文字</span></span>
+              <span class="token"><i style="background:#E7E5E4"></i><span><b>border</b>细描边</span></span>
+              <span class="token"><i style="background:#FAF9F6"></i><span><b>bg</b>暖白页面底</span></span>
+              <span class="token"><i style="background:#15803D"></i><span><b>success</b>成功 / 已完成</span></span>
+              <span class="token"><i style="background:#B45309"></i><span><b>warning</b>待验收</span></span>
+              <span class="token"><i style="background:#DC2626"></i><span><b>danger</b>争议 / 危险</span></span>
+              <span class="token"><i style="background:#0369A1"></i><span><b>info</b>进行中</span></span>
+            </div>
+            <div class="comp-row" style="margin-top:16px">
+              <span class="demo-btn demo-btn--b">发布悬赏</span>
+              <span class="demo-btn demo-btn--b" style="background:#C2410C">查看争议</span>
+              <span class="demo-btn demo-btn--ghost" style="border-radius:999px">保存草稿</span>
+              <div class="demo-input" style="border-radius:12px">输入框 · 高 36px · 圆角 12px</div>
+            </div>
+            <div class="comp-row">
+              <span class="tag t-blue">招募中</span><span class="tag t-amber">待验收</span><span class="tag t-green">已完成</span><span class="tag t-red">争议中</span><span class="tag t-teal">仲裁中</span><span class="tag t-gray">已取消</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>调研来源（公开资料 · 借其思路不照搬）</h2>
+            <p>完整清单与借鉴点见 <code>ui-prototype/README.md</code>。</p>
+          </div>
+        </div>
+        <div class="src-grid">
+          <div class="src">
+            <h4>UI 组件库 / 设计系统</h4>
+            <ul>
+              <li><b>Element Plus</b><span>企业级中后台、Vue 3 生态默认选项，A 版组件形态基准</span><br><a href="https://element-plus.org/zh-CN/" target="_blank" rel="noopener">element-plus.org</a></li>
+              <li><b>Ant Design Vue / Naive UI / Arco Design Vue</b><span>对比组件密度、表单与标签规范（CSDN《2026 Vue3 热门 UI 组件库盘点》）</span></li>
+              <li><b>TDesign 设计规范</b><span>8px 网格、12/24 列栅格、232/64px 侧栏、顶栏 60px</span><br><a href="https://tdesign.tencent.com/design/layout" target="_blank" rel="noopener">tdesign.tencent.com/design/layout</a></li>
+              <li><b>shadcn-vue / shadcn.io · daisyUI</b><span>现代卡片、令牌化主题、语义色；“复制即拥有”的组件思路来源</span></li>
+            </ul>
+          </div>
+          <div class="src">
+            <h4>布局 / 配色规则</h4>
+            <ul>
+              <li><b>CSDN B 端后台 UI 规范</b><span>侧栏 200–240 / 顶栏 56–64、4 的倍数间距、中性色打底品牌色点睛、表格行高 40–48</span><br><a href="https://www.csdn.net/detail/webblog_79200113/42080" target="_blank" rel="noopener">csdn.net/detail/webblog_79200113/42080</a></li>
+              <li><b>腾讯云《B 端后台界面设计流程与规范》</b><span>1440 基准、栅格 24 列、8px 基准、标准色体系</span></li>
+              <li><b>Tailwind CSS Colors</b><span>50–950 色阶、OKLCH 色板、语义色令牌</span><br><a href="https://tailwindcss.com/docs/colors" target="_blank" rel="noopener">tailwindcss.com/docs/colors</a></li>
+              <li><b>60-30-10 配色法则 &amp; WCAG 2.1 AA</b><span>60% 主底色 / 30% 文字与结构 / 10% 强调；正文对比度 ≥ 4.5:1</span></li>
+            </ul>
+          </div>
+          <div class="src">
+            <h4>GitHub · AI 绘图 / AI 建站（可选用）</h4>
+            <ul>
+              <li><b>AI 建站：Bolt.new / Lovable / v0</b><span>prompt → 可运行页面；Bolt 支持 Vue，Lovable 限 React；作灵感与快速草稿用，正式实现仍走 Vue 3</span></li>
+              <li><b>ai-app-builder-open / OpenThorn / Doable</b><span>GitHub 上可自托管、MIT 许可的开源 AI 建站（Next.js 栈），可参考其“提示词 + 预览 + 代码”工作流</span></li>
+              <li><b>AI 绘图：OmniSVG / AI Icon Factory / SVG.chat / GlyphMind</b><span>文本生成 SVG 图标/插画开源项目；本原型未用 AI 位图，全部图标为内联 SVG 与 CSS</span></li>
+              <li><b>shadcn.io MCP / daisyUI MCP</b><span>让编码 Agent 检索并安装组件/主题的 MCP 思路，供后续前端阶段参考</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>BountyHub UI 原型 · 仅静态 HTML/CSS/JS，无构建依赖 · 数据为演示数据</span>
+      <span>规范来源：page-flow.md / ui-spec.md / design-tokens.md · 生成于 2026-12-30 · 分支 XZ-1</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.fbtn');
+      var rows = document.querySelectorAll('.prow');
+      var groups = document.querySelectorAll('.group');
+      var count = document.getElementById('shownCount');
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          btns.forEach(function (x) { x.classList.remove('is-on'); });
+          b.classList.add('is-on');
+          var g = b.getAttribute('data-group');
+          var shown = 0;
+          rows.forEach(function (r) {
+            var ok = g === 'all' || r.getAttribute('data-group') === g;
+            r.classList.toggle('is-hidden', !ok);
+            if (ok) shown++;
+          });
+          groups.forEach(function (gr) { gr.classList.toggle('is-hidden', g !== 'all' && gr.getAttribute('data-group') !== g); });
+          count.textContent = '当前显示 ' + shown + ' / 23';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

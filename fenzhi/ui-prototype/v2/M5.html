@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>编辑悬赏草稿 · BountyHub（B 版）</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body data-variant="b" data-page="M5">
+  <main class="page page--narrow">
+    <div class="crumb"><a href="M1.html">工作台</a><span class="sep">/</span><a href="M1.html">我发布的</a><span class="sep">/</span><span>编辑草稿</span></div>
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Edit Draft</div>
+        <h1 class="h1">继续编辑这份草稿</h1>
+        <p class="sub">草稿编号 B-1098 · 最近保存于 2026-12-29 21:40。在发布之前，这里的内容只有你能看到。</p>
+      </div>
+      <span class="tag tag--gray">DRAFT · 草稿</span>
+    </div>
+
+    <div class="callout callout--info mb-5">
+      <span>草稿不会被大厅展示，也不会冻结积分。点击底部「发布悬赏」并确认后，才会<b>冻结 500 积分</b>进入招募中；发布后核心字段不可再修改。</span>
+    </div>
+
+    <div class="chips mb-5">
+      <span class="chip chip--on">1 基本信息 · 已填</span>
+      <span class="chip chip--on">2 规则与预算 · 已填</span>
+      <span class="chip">3 时间窗口 · 待发布校验</span>
+      <span class="chip">有未保存修改 2 处</span>
+    </div>
+
+    <section class="card mb-4">
+      <div class="card__body">
+        <div class="eyebrow mb-2">STEP 01</div>
+        <h2 class="h2 mb-4">这是要解决什么问题？</h2>
+        <div class="field">
+          <div class="between"><label class="label" for="b5-title">标题 <span class="req">*</span></label><span class="counter">15 / 60</span></div>
+          <input class="input" id="b5-title" type="text" value="整理前端组件命名与目录约定">
+          <span class="hint">5–60 字；已从草稿回填，可继续修改。</span>
+        </div>
+        <div class="field">
+          <div class="between"><label class="label" for="b5-desc">描述 <span class="req">*</span></label><span class="counter">69 / 2000</span></div>
+          <textarea class="textarea" id="b5-desc" rows="5">为 frontend/src/components 下的通用组件统一命名、目录结构与导出方式，补充一份可执行的约定文档与迁移检查清单。</textarea>
+          <span class="hint">20–2000 字；建议包含背景、交付内容、验收标准三部分。</span>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="label" for="b5-cat">分类 <span class="req">*</span></label>
+            <select class="select" id="b5-cat"><option>前端开发</option><option>后端开发</option><option>UI 设计</option><option>文档写作</option><option>测试与质量</option></select>
+          </div>
+          <div class="field">
+            <label class="label">技能标签 <span class="req">*</span> <span class="opt">已选 3 / 5</span></label>
+            <div class="chips">
+              <span class="chip chip--on">Vue 3</span><span class="chip chip--on">TypeScript</span><span class="chip chip--on">代码规范</span>
+              <span class="chip">文档写作</span><span class="chip">前端工程化</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card mb-4">
+      <div class="card__body">
+        <div class="eyebrow mb-2">STEP 02</div>
+        <h2 class="h2 mb-4">预算与规则</h2>
+        <div class="grid grid--3" style="gap:16px">
+          <div class="field" style="margin:0">
+            <label class="label" for="b5-budget">预算 <span class="req">*</span></label>
+            <div class="input-group"><input class="input" id="b5-budget" type="number" value="500"><span class="addon">积分</span></div>
+            <span class="hint">50–10000；发布时冻结。</span>
+          </div>
+          <div class="field" style="margin:0">
+            <label class="label" for="b5-rep">最低信誉要求</label>
+            <input class="input" id="b5-rep" type="number" value="60">
+            <span class="hint">0–150，默认 0。</span>
+          </div>
+          <div class="field" style="margin:0">
+            <label class="label" for="b5-rev">修改轮次上限</label>
+            <input class="input" id="b5-rev" type="number" value="2">
+            <span class="hint">0–3，最多提交 3 轮。</span>
+          </div>
+        </div>
+        <div class="callout callout--warn mt-4">
+          <span>最多可提交 <b>3 轮</b>交付；用尽轮次后再被驳回，将终局驳回并自动进入争议仲裁。</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card mb-4">
+      <div class="card__body">
+        <div class="eyebrow mb-2">STEP 03</div>
+        <h2 class="h2 mb-4">时间窗口</h2>
+        <div class="field-row">
+          <div class="field">
+            <label class="label" for="b5-open">招募截止时间 <span class="req">*</span></label>
+            <input class="input" id="b5-open" type="datetime-local" value="2027-01-10T18:00">
+            <span class="hint">晚于当前 1 小时以上。</span>
+          </div>
+          <div class="field">
+            <label class="label" for="b5-due">交付截止时间 <span class="req">*</span></label>
+            <input class="input" id="b5-due" type="datetime-local" value="2027-01-18T18:00">
+            <span class="hint">晚于招募截止，且不超过发布后 30 天。</span>
+          </div>
+        </div>
+        <div class="card card--tint card--pad mt-4" style="padding:14px 18px">
+          <div class="row row--wrap gap-4 small">
+            <span><b class="strong">发布后冻结</b> 500 积分</span>
+            <span class="ter">·</span>
+            <span><b class="strong">剩余可用</b> 750 积分（当前 1250）</span>
+            <span class="ter">·</span>
+            <span><b class="strong">最多交付</b> 3 轮</span>
+            <span class="ter">·</span>
+            <span><b class="strong">时间窗口</b> 校验通过</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="callout mb-5">
+      <span>保存时会校验全部字段；若该草稿已在别处发布，会提示「<b>该悬赏已发布，不可编辑</b>」并跳转悬赏详情。若有未保存修改，离开时会二次确认。</span>
+    </div>
+
+    <div class="row row--between row--wrap gap-3">
+      <a class="btn btn--ghost" href="M1.html">← 取消并返回</a>
+      <div class="row gap-2">
+        <a class="btn btn--secondary" href="M1.html">保存草稿</a>
+        <a class="btn btn--primary btn--lg" href="N2.html">发布悬赏（冻结 500 积分） →</a>
+      </div>
+    </div>
+  </main>
+  <script src="../assets/shell.js"></script>
+</body>
+</html>

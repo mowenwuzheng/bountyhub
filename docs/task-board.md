@@ -1,7 +1,7 @@
 # 任务看板（Task Board）
 
 > 唯一进度事实源（Orchestrator 维护）。状态：`todo / in_progress / in_review / in_qa / bounced / blocked / done`。
-> 最后更新：2026-12-30 · 当前阶段：**G1 `done`；G2 `done`（仅 md 文档，待用户确认 D-15~D-20）；G3–G6 等待开始（换另一个 AI 处理，状态 `todo`）；T-008 已提交 PR #3（`XZ-1`，UI 原型 HTML：初始功能页面 20 页 × 2 版式，不含业务代码），待 CI 与合并**
+> 最后更新：2026-12-30 · 当前阶段：**G1 `done`；G2 `done`（仅 md 文档，待用户确认 D-15~D-20）；G3–G6 等待开始（换另一个 AI 处理，状态 `todo`）；T-008 的初始 20 页已合并 `5780f5d`（PR #3）；`XZ-2` 已完成 23 页 A/B 全量、终选混搭版、交互接通、整卡点击、成员顶栏导航、目录归位 `fenzhi/ui-prototype/` 与页面动效，**用户已于 2026-12-30 验收通过，提交推送并走 PR 合并**。**
 
 ## 1. 当前阶段与门禁
 
@@ -25,7 +25,9 @@
 | R-004 | 交付提交必须能真实上传文件；提交内容仅提交方与接收方可下载查看 | 用户（2026-12-29） | 已完成（v0.2，H-002） |
 | R-005 | G1 澄清答复与调整：Q1 演示积分/预留充值、Q2 单人承接（团队亦然）、Q4–Q6 确认、Q7 管理员 `admin`/`mowen`、Q8 中文角色称呼、Q9 接单仲裁员只读下载结案失效、Q10 附件 0–5 可选、Q11 确认 | 用户（2026-12-29） | 已完成 → PM 更新 G1 文档至 v0.3（H-003），G1 关闭 |
 | R-006 | 用户指令：完成 G2；**G3 及后续（表结构、代码、测试、部署）换另一个 AI 处理，状态改为“等待开始”**（用户 2026-12-29 澄清：不是“不由 AI 处理”，而是换一个 AI） | 用户（2026-12-29） | 已生效：G2 已收口（H-004、H-005）；G3–G6 为 `todo`（等待开始），由接手的新 AI 启动 |
-| R-007 | 用户指令：新建文件夹存放 HTML 原型；先检索 CSDN/GitHub 等公开的 UI 组件库、页面排列、配色与 AI 绘图/建站工具；为项目**每个页面**各出 2 份不同版式的 HTML 供挑选；**后续收窄：先只生成导航栏点击进入的初始功能页面** | 用户（2026-12-30） | 进行中：`XZ-1` 分支 T-008，产物在 `ui-prototype/`（不计入 G3–G6 业务代码）；已生成初始功能页面 20 个 × 2 版式 = 40 个 HTML + 总览页；M5 / M6 / M10 共 3 页暂缓待后续生成 |
+| R-008 | 用户指令：**在用户确认本次任务分支结束/验收通过之前，不提交、不推送、不开 PR、不触发 CI**；并把该规则写入开发流程与分支命名文档 | 用户（2026-12-30） | 已写入 `development-process.md` §5.2.2 / §7.1 与 `分支命名.md` §1.6 / §2，随 XZ-2 分支在用户验收后统一提交 |
+| R-009 | 用户指令（2026-12-30）：① 每个新分支及其过程/内容统一放到根目录 `fenzhi/` 下（如 `fenzhi/ui-prototype`、`fenzhi/XZ`、`fenzhi/XF`），**后续若出现 `fenzhi/` 下没有的其他需求分支目录，自行在 `fenzhi/` 下新建即可**；② 检索 CSDN/GitHub 等 UI 组件库、布局、配色与 GitHub AI 绘图/建页工具；③ 为页面增加动态可视化/动画（冒泡、从下往上渐显等，优先现有组件），HTML 能做就先做，不能做的写文档说明组件/效果映射 | 用户（2026-12-30） | 进行中：`XZ-2` 本地（1）已归位 `fenzhi/` 并写入规则 §1.7（含按需自建目录）；（2）调研见 `fenzhi/XZ/动画与UI调研.md`；（3）`final/motion.css` / `motion.js` 已实现滚动渐显、气泡、点击水波、数字滚动、进度条生长；未提交待验收 |
+| R-007 | 用户指令：新建文件夹存放 HTML 原型；先检索 CSDN/GitHub 等公开的 UI 组件库、页面排列、配色与 AI 绘图/建站工具；为项目**每个页面**各出 2 份不同版式的 HTML 供挑选；**后续收窄：先做导航直达的初始功能页面，再要求把剩余页面两版补全** | 用户（2026-12-30） | 初始 20 页已合并（PR #3 → `5780f5d`）；M5 / M6 / M10 的 A/B 两版、终选版、交互与动效已在 `XZ-2` 本地补齐，原型目录已迁至 `fenzhi/ui-prototype/`，未提交，待用户验收 |
 
 ## 3. 任务表
 
@@ -38,11 +40,13 @@
 | T-005 | G2 页面流程与 UI 规范（含可选附件上传/暂存/下载、0 附件提交、仲裁员只读视图与权限失效提示、四态） | UI/UX Designer | P1 | M | T-003 | `done` | 0 | `docs/02-design/page-flow.md`（23 路由/4 流程图/UX-Q1~Q4）、`design-tokens.md`、`ui-spec.md`（20 页面章节覆盖 23 路由 + 走查清单）；交接 H-005 |
 | T-006 | G3 表结构与迁移方案（文档，含交付附件表、清理任务与后续充值流水类型扩展说明） | DBA | P1 | M | T-004 | `todo`（等待开始） | 0 | 等待开始：T-004 已完成；G3 及后续换另一个 AI 处理（R-006），由接手方启动；前置建议先确认 D-15~D-20（代码实现不在本轮范围） |
 | T-007 | 拼音分支命名规范落地：`WD-1` 分支 + `docs/分支命名.md`（规则/编号水位/登记表/问题记录）+ CI 分支名校验 + 流程文档 §5.2 修订 | Orchestrator | P1 | S | T-001 | `done` | 0 | `docs/分支命名.md`；`docs/04-process/development-process.md` v1.2 §5.2/§5.2.1；`scripts/ci/review.mjs` 分支名校验；PR 见握手后回填 |
-| T-008 | UI 原型页面（`ui-prototype/`：初始功能页面 20 个 × 2 版式静态 HTML + 总览 + 调研说明；M5/M6/M10 暂缓；检索 UI 组件库/配色/AI 工具） | UI/UX Designer | P1 | L | T-005 | `in_review` | 0 | PR [#3](https://github.com/mowenwuzheng/bountyhub/pull/3)（`XZ-1` 分支）；产物 `ui-prototype/index.html`、`v1/`（A 版 20 页）、`v2/`（B 版 20 页）、`assets/base.css`、`assets/shell.js`、`README.md`；按用户指令先做导航栏直达的初始功能页面，M5 编辑草稿 / M6 交付工作区 / M10 争议详情 暂缓 |
+| T-008 | UI 原型页面（`fenzhi/ui-prototype/`：23 个路由 × 2 版式静态 HTML 全量 + 终选混搭版 `final/` + 总览 + 调研说明；检索 UI 组件库/配色/AI 工具；交互与动效接通） | UI/UX Designer | P1 | L | T-005 | `in_review` | 0 | 初始 20 页已 Squash 合并为 `5780f5d`（PR [#3](https://github.com/mowenwuzheng/bountyhub/pull/3)）；`XZ-2` 本地完成 M5/M6/M10 的 A/B 两版、终选版、`app.js` 交互、`motion.css/js` 动效、目录迁至 `fenzhi/ui-prototype/`（**未提交**，待用户验收）；共 23 页 + 23 终选页 |
+| T-009 | 流程文档修订：新增「用户验收确认前不提交/不推送/不开 PR/不触发 CI」闸门（`development-process.md` §5.2.2、§7.1、v1.3；`分支命名.md` §1.6、§2；本看板 R-008 / T-009） | Orchestrator | P1 | S | T-001 | `done` | 0 | 规则已落地；改动并入 `XZ-2` 分支提交（原 `WD-2` 未单独提 PR） |
 
 > 代码实现类任务（后端骨架、前端骨架、Compose、业务切片）本轮不创建；由接手 G4 的新 AI 在确认设计后建卡。
 > T-004/T-005 只产出 Markdown 文档；R-003 明确 OpenAPI YAML / `design-tokens.json` 等非 md 产物不在本轮范围，已以 Markdown 承载并保留无损转写路径。
-> 开发流程规定（工程规范：分支/提交/PR 评审/编码/测试/CI/缺陷/发布/变更，G3–G6 接手方必读）：`docs/04-process/development-process.md`（v1.2，2026-12-30）。
+> 开发流程规定（工程规范：分支/提交/PR 评审/编码/测试/CI/缺陷/发布/变更，G3–G6 接手方必读）：`docs/04-process/development-process.md`（v1.4，2026-12-30）。
+> 分支过程与产物目录：`fenzhi/`（过程记录 `fenzhi/<前缀>/<分支名>.md`；当前原型 `fenzhi/ui-prototype/`）。
 > 分支命名与登记（**2026-12-30 起改用拼音前缀+序号**：新增 `XZ-1`、修复 `XF-1`、文档 `WD-1`…；每次开分支与解决问题后必须更新）：`docs/分支命名.md`。
 > 仓库与自动门禁：`https://github.com/mowenwuzheng/bountyhub`（public）。`main` 受 Rulesets `protect-main` 保护：必须经 PR 合并、必需检查 `ci-required` 通过（strict）、仅允许 Squash、禁止直接 push；流水线 `.github/workflows/ci.yml` 含 `review` / `docs` / `backend` / `frontend` / `ci-required`，本地等价命令与规则见开发流程规定 §10.4。
 

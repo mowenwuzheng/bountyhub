@@ -21,7 +21,7 @@ function writeReport(tests, failures, name) {
   writeFileSync(xmlPath, `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites name="BountyHub E2E" tests="${tests}" failures="${failures}" errors="0" skipped="0" time="0.000">\n  <testsuite name="${safe}" tests="${tests}" failures="${failures}" errors="0" skipped="0" time="0.000"/>\n</testsuites>\n`, 'utf8');
 }
 
-const candidates = ['tests/e2e', 'frontend', '.'].map((dir) => ({ dir, config: hasConfig(dir), pkg: readPkg(dir) }));
+const candidates = ['project/tests/e2e', 'project/frontend', '.'].map((dir) => ({ dir, config: hasConfig(dir), pkg: readPkg(dir) }));
 const chosen = candidates.find((c) => c.config) || candidates.find((c) => c.pkg && c.pkg.scripts && c.pkg.scripts['test:e2e']);
 
 let failed = false;

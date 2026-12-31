@@ -2,7 +2,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 版本 | **v2.3（微服务架构基线，2026-12-30 用户确认；v2.2 刷新组件版本基线，v2.3 前端语言定为 Vue 3 + JavaScript、不使用 TypeScript）**；v1.0 为单体冻结基线，经 ADR-0012 修订为 v2.0；v2.0 起重新冻结（见 §0） |
+| 版本 | **v2.4（微服务架构基线，2026-12-31 经 ADR-0013 修订 §2.1/§2.2/§2.4：前后端代码收纳至根目录 `project/` 下，DDD 结构约定不变）**；v2.3 前端语言定为 Vue 3 + JavaScript（2026-12-30）；v2.0 微服务化重新冻结（见 §0） |
 | 日期 | 2026-12-29（初版）／2026-12-30（v2.0 微服务化） |
 | 任务 | T-004（G2 架构）、T-011（微服务架构修订） |
 | 输入 | `docs/01-product/PRD.md`、`user-stories.md`、`glossary.md`、`context-map.md`、`domain-model.md`、用户 2026-12-30 微服务要求 |
@@ -94,21 +94,23 @@ bountyhub/
 ├── .github/                # workflows/ci.yml、pull_request_template.md
 ├── docs/                   # 产品/设计/架构/流程/任务/交接文档
 ├── fenzhi/                 # 分支过程记录与产物：fenzhi/<前缀>/<分支名>.md、fenzhi/ui-prototype/
-├── scripts/ci/             # review.mjs、check-docs.mjs、plan-ci.mjs、run-unit-shard.mjs、merge-unit-reports.mjs、run-e2e.mjs
-├── backend/                # Maven 聚合工程（§2.2）
-├── frontend/               # Vue 3 SPA（§10）
-├── tests/                  # QA：api/（REST Assured）、e2e/（Playwright）
+├── scripts/ci/             # review.mjs、check-docs.mjs、plan-ci.mjs、run-unit-shard.mjs、merge-unit-reports.mjs、run-e2e.mjs（DevOps 设施，留根目录）
+├── project/                # 应用代码统一入口（ADR-0013，2026-12-31）
+│   ├── backend/            # Maven 聚合工程（§2.2）
+│   ├── frontend/           # Vue 3 SPA（§10）
+│   └── tests/              # QA：api/（REST Assured）、e2e/（Playwright）
 ├── deploy/                 # docker-compose.yml、nginx.conf、.env.example、nacos/ 与 sentinel/ 导出配置（G6 建立）
 └── README.md               # 项目总览与启动说明（G6 整理）
 ```
 
-> 现状（2026-12-30）：仓库已有 `.agent/`、`.github/`、`docs/`、`fenzhi/`、`scripts/`；`backend/`、`frontend/`、`tests/`、`deploy/` 由 G3/G4/G6 按本结构创建。
-> CI 约定：`backend/pom.xml`（聚合）、`frontend/package.json`、`tests/e2e/` 为工程探测点；单元测试文件按 `backend/**/src/test/**/*Test(s).java` 与 `frontend/**/*.(test|spec).(js|jsx|mjs|cjs)` 识别（G4 需把 `run-unit-shard.mjs` 的扫描适配到多模块，见 §2.4）。
+> 现状（2026-12-31）：仓库已有 `.agent/`、`.github/`、`docs/`、`fenzhi/`、`scripts/`、`project/backend/`（ADR-0013 迁移）；`project/frontend/`、`project/tests/`、`deploy/` 由 G4/G6 按本结构创建。
+> CI 约定：`project/backend/pom.xml`（聚合）、`project/frontend/package.json`、`project/tests/e2e/` 为工程探测点；单元测试文件按 `project/backend/**/src/test/**/*Test(s).java` 与 `project/frontend/**/*.(test|spec).(js|jsx|mjs|cjs)` 识别。
+> 依据：`ADR/ADR-0013`（代码目录迁移；映射规则 backend→project/backend、frontend→project/frontend、tests→project/tests；scripts/deploy 留根目录）。
 
-### 2.2 后端工程结构（`backend/`）
+### 2.2 后端工程结构（`project/backend/`，ADR-0013）
 
 ```text
-backend/
+project/backend/
 ├── pom.xml                         # 聚合 POM：<modules> 列出下述 6 个模块；管理依赖与插件版本
 ├── bh-common/                      # 公共库（jar）：shared 内核
 │   └── src/main/java/com/bountyhub/shared/
@@ -186,12 +188,12 @@ com.bountyhub.bounty/
 ### 2.4 测试目录与命名（与 CI 分片/增量识别对接）
 
 ```text
-backend/bh-bounty/src/test/java/com/bountyhub/
+project/backend/bh-bounty/src/test/java/com/bountyhub/
 ├── arch/LayerRulesTest.java                  # ArchUnit 校验 R1–R10（每服务模块各一份）
 ├── bounty/domain/BountyTest.java             # 领域单测：不启 Spring 容器，注入固定 Clock
 ├── bounty/application/BountyApplicationServiceTest.java   # 用例测试：Mockito 隔离仓储/端口/Feign 客户端
 └── bounty/infrastructure/BountyRepositoryImplTest.java    # 可选：条件更新/唯一约束用 Testcontainers MySQL
-backend/bh-gateway/src/test/java/com/bountyhub/gateway/    # 路由断言、JWT 过滤器、降级响应单测
+project/backend/bh-gateway/src/test/java/com/bountyhub/gateway/    # 路由断言、JWT 过滤器、降级响应单测
 frontend/src/                               # 与源码同目录（*.spec.js / *.test.js）或 __tests__
 tests/e2e/                                  # Playwright：playwright.config.js + *.spec.js，独立 package.json
 tests/api/                                  # REST Assured 接口测试（QA 维护，经网关打 /api/v1）

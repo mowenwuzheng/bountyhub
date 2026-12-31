@@ -1,0 +1,22 @@
+# bh-support 最小启动配置（T-161 切片 2：仅 web + actuator；Nacos/DB/Redis/RabbitMQ 在后续切片与业务卡接入）
+server:
+  port: 8084
+
+spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: false            # 默认关闭；local profile 见 application-local.yml
+  application:
+    name: bh-support
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  # 公共配置键占位（ARCHITECTURE §11）；app.demo.* 默认关闭
+  demo:
+    clock-override-enabled: false

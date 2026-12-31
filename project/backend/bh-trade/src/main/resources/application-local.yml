@@ -1,0 +1,9 @@
+# bh-trade local profile：注册到本地 Nacos（默认 profile 不启用，保持直跑能力）
+# 本地 Nacos 关闭鉴权（NACOS_AUTH_ENABLED=false，仅演示；生产开启并加密注入）
+spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: localhost:8848
+        ip: 127.0.0.1               # 本机多网卡（WSL/Hyper-V），显式指定注册 IP

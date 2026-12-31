@@ -1,0 +1,38 @@
+# bh-gateway local profile：Nacos 注册开启（AC：注册 Nacos）；路由暂用直连 URI——lb:// 订阅在 nacos-client 3.x 下返回空，已知问题移交 T-162（见 Handoff H-009 §5）
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: localhost:8848
+        ip: 127.0.0.1               # 本机多网卡（WSL/Hyper-V），显式指定注册 IP
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: iam-health
+              uri: http://localhost:8081
+              predicates: [ "Path=/api/v1/health/iam" ]
+              filters: [ "RewritePath=/api/v1/health/iam, /actuator/health" ]
+            - id: bounty-health
+              uri: http://localhost:8082
+              predicates: [ "Path=/api/v1/health/bounty" ]
+              filters: [ "RewritePath=/api/v1/health/bounty, /actuator/health" ]
+            - id: trade-health
+              uri: http://localhost:8083
+              predicates: [ "Path=/api/v1/health/trade" ]
+              filters: [ "RewritePath=/api/v1/health/trade, /actuator/health" ]
+            - id: support-health
+              uri: http://localhost:8084
+              predicates: [ "Path=/api/v1/health/support" ]
+              filters: [ "RewritePath=/api/v1/health/support, /actuator/health" ]
+            - id: iam
+              uri: http://localhost:8081
+              predicates: [ "Path=/api/v1/auth/**, /api/v1/users/**, /api/v1/skill-tags/**, /api/v1/admin/users/**, /api/v1/admin/overview/**" ]
+            - id: bounty
+              uri: http://localhost:8082
+              predicates: [ "Path=/api/v1/bounties/**, /api/v1/categories/**, /api/v1/applications/**, /api/v1/admin/categories/**, /api/v1/admin/jobs/bounty-scan/**" ]
+            - id: trade
+              uri: http://localhost:8083
+              predicates: [ "Path=/api/v1/attachments/**, /api/v1/deliveries/**, /api/v1/disputes/**, /api/v1/admin/jobs/attachment-cleanup/**" ]
+            - id: support
+              uri: http://localhost:8084
+              predicates: [ "Path=/api/v1/wallet/**, /api/v1/notifications/**, /api/v1/reputation/**, /api/v1/leaderboard/**, /api/v1/admin/jobs/outbox-redispatch/**" ]

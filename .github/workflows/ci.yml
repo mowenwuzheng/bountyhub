@@ -123,7 +123,7 @@ jobs:
             echo "✅ 后端依赖未变化：已从缓存恢复 ~/.m2/repository（跳过重新下载）" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "🔄 后端依赖有变化（或首次运行）：重新下载全部后端依赖" | tee -a "$GITHUB_STEP_SUMMARY"
-            cd backend
+            cd project/backend
             if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
             "$MVN" -B -ntp -DskipTests dependency:go-offline
           fi
@@ -225,7 +225,7 @@ jobs:
           key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
       - name: 后端编译（不跑测试）
         if: needs.changes.outputs.backend_present == 'true'
-        working-directory: backend
+        working-directory: project/backend
         shell: bash
         run: |
           if [ -x ./mvnw ]; then MVN=./mvnw; else MVN=mvn; fi
@@ -240,7 +240,7 @@ jobs:
           npm run --if-present build
       - name: 未检测到相关工程（跳过说明）
         if: needs.changes.outputs.backend_present != 'true' && needs.changes.outputs.frontend_present != 'true'
-        run: echo "未检测到 backend/pom.xml 或 frontend/package.json，静态检查跳过" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "未检测到 project/backend/pom.xml 或 project/frontend/package.json，静态检查跳过" >> "$GITHUB_STEP_SUMMARY"
 
   unit:
     name: unit-${{ matrix.shard }}/6（单元测试分片）

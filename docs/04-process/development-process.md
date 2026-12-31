@@ -384,7 +384,7 @@ Refs: T-118
 - **触发**：`push` 到 `main`、指向 `main` 的 `pull_request`、`workflow_dispatch`；PR 运行时由 `concurrency` 取消旧运行。
 - **强制门禁（GitHub Rulesets `protect-main`）**：禁止删除与强推；要求经 PR 合并；要求状态检查 `ci-required` 通过且分支与 `main` 同步（strict）；仅允许 Squash 合并；`required_approving_review_count = 0`（单人维护，加入协作者后改为 1）。
 - **计划前提**：免费计划下私有仓库不支持 Rulesets/分支保护，本仓库已设为 **public** 以启用硬门禁；若改回私有需 GitHub Pro。
-- **G4 接入约定**：后端为 **Maven 多模块**（聚合 `backend/pom.xml`，模块 `bh-common` / `bh-gateway` / `bh-iam` / `bh-bounty` / `bh-trade` / `bh-support`）：单元测试放各模块 `src/test/java`、类名以 `Test`/`Tests` 结尾、由 Surefire 执行；`scripts/ci/run-unit-shard.mjs` 需在 G4 前适配多模块扫描与 `-pl <module>` 执行；前端 `package.json` 提供 `test:unit`（Vitest）并提交锁文件；E2E 放 `tests/e2e`（Playwright 配置 + `test:e2e` 脚本，经网关 `:8080`）或 `frontend` 内提供 `test:e2e`；依赖变更必须同步锁文件（`package-lock.json` / `pom.xml`）。
+- **G4 接入约定**：后端为 **Maven 多模块**（聚合 `project/backend/pom.xml`，模块 `bh-common` / `bh-gateway` / `bh-iam` / `bh-bounty` / `bh-trade` / `bh-support`）：单元测试放各模块 `src/test/java`、类名以 `Test`/`Tests` 结尾、由 Surefire 执行；`scripts/ci/run-unit-shard.mjs` 已适配多模块扫描与 `-pl <module>` 执行；**应用代码统一入口为 `project/`（ADR-0013，2026-12-31）：`project/backend|frontend|tests`，`scripts/` 与 `deploy/` 留根目录**；前端 `package.json` 提供 `test:unit`（Vitest）并提交锁文件；E2E 放 `project/tests/e2e`（Playwright 配置 + `test:e2e` 脚本，经网关 `:8080`）或 `project/frontend` 内提供 `test:e2e`；依赖变更必须同步锁文件（`package-lock.json` / `pom.xml`）。
 
 ---
 
@@ -553,3 +553,4 @@ Refs: T-118
 | v1.10 | 2026-12-30 | 组件版本核查（`ARCHITECTURE.md` v2.2）：§9.3 集成测试 MySQL 改为 8.4 LTS、JUnit 改为 Boot BOM 版本；§10.2 后端 Maven 3.10 / 前端 Node 24 LTS |
 | v1.11 | 2026-12-30 | 新增 §3.1 变更包（Change Package）强制机制：代码生成前先建包、逐项勾选并留证据，PR/Handoff 引用，Done 门禁必备；§3 DoR 增列「变更包」 |
 | v1.12 | 2026-12-30 | §3.1 新增「先输出变更包 → 停止操作 → 等用户批准（执行/执行 change 包/批准）→ 再按包执行」批准闸门（3.1.2）与批准记录；§8.3/§9/§10 前端改为 **Vue 3 + JavaScript（不使用 TypeScript）**，移除 `type-check`/`vue-tsc` 步骤与 `*.ts` 约定 |
+| v1.13 | 2026-12-31 | §10.4 G4 接入约定路径同步 ADR-0013：应用代码统一入口 `project/`（project/backend、frontend、tests），`scripts/`/`deploy/` 留根目录 |

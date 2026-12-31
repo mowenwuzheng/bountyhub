@@ -1,0 +1,51 @@
+# bh-gateway 默认配置（T-161 切片 3）：直连路由（无 Nacos 可直跑）；lb:// 见 application-local.yml
+server:
+  port: 8080
+
+spring:
+  application:
+    name: bh-gateway
+  cloud:
+    nacos:
+      discovery:
+        enabled: false            # 默认关闭，local profile 开启
+    gateway:
+      server:
+        webflux:
+          routes:
+            # —— 健康探活路由（NFR-04 §11：网关经路由聚合健康；兼作路由转发验证探针）——
+            - id: iam-health
+              uri: http://localhost:8081
+              predicates: [ "Path=/api/v1/health/iam" ]
+              filters: [ "RewritePath=/api/v1/health/iam, /actuator/health" ]
+            - id: bounty-health
+              uri: http://localhost:8082
+              predicates: [ "Path=/api/v1/health/bounty" ]
+              filters: [ "RewritePath=/api/v1/health/bounty, /actuator/health" ]
+            - id: trade-health
+              uri: http://localhost:8083
+              predicates: [ "Path=/api/v1/health/trade" ]
+              filters: [ "RewritePath=/api/v1/health/trade, /actuator/health" ]
+            - id: support-health
+              uri: http://localhost:8084
+              predicates: [ "Path=/api/v1/health/support" ]
+              filters: [ "RewritePath=/api/v1/health/support, /actuator/health" ]
+            # —— 业务路由（前缀按 ARCHITECTURE §1.1；正式路由表与 JWT 校验随 T-162 复核）——
+            - id: iam
+              uri: http://localhost:8081
+              predicates: [ "Path=/api/v1/auth/**, /api/v1/users/**, /api/v1/skill-tags/**, /api/v1/admin/users/**, /api/v1/admin/overview/**" ]
+            - id: bounty
+              uri: http://localhost:8082
+              predicates: [ "Path=/api/v1/bounties/**, /api/v1/categories/**, /api/v1/applications/**, /api/v1/admin/categories/**, /api/v1/admin/jobs/bounty-scan/**" ]
+            - id: trade
+              uri: http://localhost:8083
+              predicates: [ "Path=/api/v1/attachments/**, /api/v1/deliveries/**, /api/v1/disputes/**, /api/v1/admin/jobs/attachment-cleanup/**" ]
+            - id: support
+              uri: http://localhost:8084
+              predicates: [ "Path=/api/v1/wallet/**, /api/v1/notifications/**, /api/v1/reputation/**, /api/v1/leaderboard/**, /api/v1/admin/jobs/outbox-redispatch/**" ]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,gateway

@@ -5,7 +5,7 @@
 | 版本 | v1.0（G3，DBA Agent，T-006） |
 | 日期 | 2026-12-30 |
 | 输入 | `domain-model.md` §8（逻辑表清单）、`ARCHITECTURE.md` §1.1/§2.2/§5.2/§6/§7/§8、`ADR-0002`/`ADR-0003`/`ADR-0010`、`api-contract.md` §2（枚举字典）、PRD §6.2/§6.4/§6.9/§8 |
-| 迁移脚本 | 各服务 `backend/bh-<svc>/src/main/resources/db/migration/`（`ARCHITECTURE.md` §2.2；每库独立迁移历史） |
+| 迁移脚本 | 各服务 `project/backend/bh-<svc>/src/main/resources/db/migration/`（`ARCHITECTURE.md` §2.2 + ADR-0013 目录迁移；每库独立迁移历史） |
 | 状态 | G3 定稿；G4 起所有表结构变更以本文件 + 新增 Flyway 脚本为准（`development-process.md` §8.4：已合并脚本禁止修改，只能新增） |
 
 ---

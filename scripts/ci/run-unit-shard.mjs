@@ -57,7 +57,7 @@ function classify(files) {
 
 /* ---------------- 后端：Maven 测试类按 6 分片均衡分配 ---------------- */
 function findBackendTests() {
-  const root = path.join('backend', 'src', 'test', 'java');
+  const root = path.join('project', 'backend', 'src', 'test', 'java');
   return walk(root, (f) => f.endsWith('.java') && /(?:Test|Tests)\.java$/.test(f)).map((full) => {
     const rel = toPosix(full);
     const relJava = toPosix(path.relative(root, full)).replace(/\.java$/, '');
@@ -91,8 +91,8 @@ function runBackend() {
   }
   const isWin = process.platform === 'win32';
   const mvn = isWin
-    ? (existsSync(path.join('backend', 'mvnw.cmd')) ? 'mvnw.cmd' : 'mvn.cmd')
-    : (existsSync(path.join('backend', 'mvnw')) && (statSync(path.join('backend', 'mvnw')).mode & 0o111) ? './mvnw' : 'mvn');
+    ? (existsSync(path.join('project', 'backend', 'mvnw.cmd')) ? 'mvnw.cmd' : 'mvn.cmd')
+    : (existsSync(path.join('project', 'backend', 'mvnw')) && (statSync(path.join('project', 'backend', 'mvnw')).mode & 0o111) ? './mvnw' : 'mvn');
   const args = ['-B', '-ntp', 'test', `-Dtest=${backendSelected.join(',')}`, '-Dsurefire.failIfNoSpecifiedTests=false', '-DfailIfNoTests=false'];
   console.log(`[unit shard ${shard}/${total}] backend: ${mvn} ${args.join(' ')} (${backendSelected.length} classes)`);
   // 清理旧的 surefire 报告，避免共享工作区时把上一次分片的报告重复计入
@@ -105,15 +105,15 @@ function runBackend() {
       if (entry === 'surefire-reports') { rmSync(full, { recursive: true, force: true }); continue; }
       clearReports(full);
     }
-  })('backend');
-  const res = spawnSync(mvn, args, { cwd: 'backend', stdio: 'inherit', env: process.env, shell: isWin });
+  })('project/backend');
+  const res = spawnSync(mvn, args, { cwd: 'project/backend', stdio: 'inherit', env: process.env, shell: isWin });
   backendStatus = res.status === 0 ? 'pass' : 'fail';
   if (res.status !== 0) {
     failed = true;
     errors.push(`backend mvn test exited ${res.status === null ? res.signal : res.status}`);
   }
   // 复制 surefire 报告
-  const xmls = walk('backend', (f) => /(?:^|[\\/])TEST-.*\.xml$/.test(f) && f.includes('surefire-reports'));
+  const xmls = walk('project/backend', (f) => /(?:^|[\\/])TEST-.*\.xml$/.test(f) && f.includes('surefire-reports'));
   let copied = 0;
   for (const src of xmls) {
     const dest = path.join(reportDir, `surefire-shard-${shard}-${path.basename(src)}`);

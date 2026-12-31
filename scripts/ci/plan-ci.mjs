@@ -55,15 +55,15 @@ if (!fullRun) {
   }
 }
 
-const backendPresent = existsSync('backend/pom.xml');
-const frontendPresent = existsSync('frontend/package.json');
-const e2ePkg = existsSync('tests/e2e/package.json');
+const backendPresent = existsSync('project/backend/pom.xml');
+const frontendPresent = existsSync('project/frontend/package.json');
+const e2ePkg = existsSync('project/tests/e2e/package.json');
 function hasE2EConfig(dir) {
   return ['playwright.config.ts', 'playwright.config.js', 'playwright.config.mjs', 'playwright.config.cjs', 'playwright.config.cts']
     .some((f) => existsSync(path.join(dir, f)));
 }
-const frontendPkg = readJson('frontend/package.json');
-const e2ePresent = hasE2EConfig('tests/e2e') || hasE2EConfig('frontend') || hasE2EConfig('.')
+const frontendPkg = readJson('project/frontend/package.json');
+const e2ePresent = hasE2EConfig('project/tests/e2e') || hasE2EConfig('project/frontend') || hasE2EConfig('.')
   || Boolean(frontendPkg && frontendPkg.scripts && frontendPkg.scripts['test:e2e'])
   || e2ePkg;
 
@@ -80,13 +80,13 @@ function hashPaths(paths) {
   return any ? h.digest('hex').slice(0, 16) : 'none';
 }
 
-const backendPoms = walk('backend', (f) => path.basename(f) === 'pom.xml');
-const frontendDeps = ['frontend/package.json', 'frontend/package-lock.json', 'frontend/npm-shrinkwrap.json', 'frontend/pnpm-lock.yaml', 'frontend/yarn.lock']
+const backendPoms = walk('project/backend', (f) => path.basename(f) === 'pom.xml');
+const frontendDeps = ['project/frontend/package.json', 'project/frontend/package-lock.json', 'project/frontend/npm-shrinkwrap.json', 'project/frontend/pnpm-lock.yaml', 'frontend/yarn.lock']
   .filter((f) => existsSync(f));
 const e2eDeps = [
   ...frontendDeps,
-  'tests/e2e/package.json', 'tests/e2e/package-lock.json', 'tests/e2e/pnpm-lock.yaml', 'tests/e2e/yarn.lock',
-  ...['tests/e2e/playwright.config.ts', 'tests/e2e/playwright.config.js', 'tests/e2e/playwright.config.mjs', 'tests/e2e/playwright.config.cjs']
+  'project/tests/e2e/package.json', 'project/tests/e2e/package-lock.json', 'project/tests/e2e/pnpm-lock.yaml', 'project/tests/e2e/yarn.lock',
+  ...['project/tests/e2e/playwright.config.ts', 'project/tests/e2e/playwright.config.js', 'project/tests/e2e/playwright.config.mjs', 'project/tests/e2e/playwright.config.cjs']
 ].filter((f) => existsSync(f));
 
 const backendHash = hashPaths(backendPoms);
@@ -95,10 +95,10 @@ const e2eHash = hashPaths(e2eDeps);
 
 function isUnitTestFile(rel) {
   if (!existsSync(rel)) return false;
-  if (rel.startsWith('backend/src/test/') && rel.endsWith('.java')) {
+  if (rel.startsWith('project/backend/src/test/') && rel.endsWith('.java')) {
     return /(?:Test|Tests)\.java$/.test(rel);
   }
-  if (rel.startsWith('frontend/') && /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/.test(rel)) return true;
+  if (rel.startsWith('project/frontend/') && /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/.test(rel)) return true;
   return false;
 }
 

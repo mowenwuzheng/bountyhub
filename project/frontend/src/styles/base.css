@@ -1,0 +1,40 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  font-size: var(--bh-font-size-body);
+  color: var(--bh-text-primary);
+  background: var(--bh-bg-page);
+  font-family: 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+a {
+  color: var(--bh-color-primary);
+  text-decoration: none;
+}
+
+.bh-card {
+  background: var(--bh-bg-card);
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-md);
+  box-shadow: var(--bh-shadow-card);
+  padding: var(--bh-space-md);
+}
+
+/* 状态语义：必须图标 + 文字 + 语义色，不得只靠颜色 */
+.bh-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 4px;
+}

@@ -1,0 +1,9 @@
+# bh-iam compose profile：容器网络内地址（SPRING_PROFILES_ACTIVE=local,compose，后位覆盖 local）
+# 数据源接入随业务卡（T-110+）：jdbc:mysql://mysql:3306/bh_xxx?createDatabaseIfNotExist=true&serverTimezone=UTC
+spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: nacos:8848
+        ip: ${NACOS_DISCOVERY_IP:}   # compose 内注册真实容器 IP（lb:// 必需）

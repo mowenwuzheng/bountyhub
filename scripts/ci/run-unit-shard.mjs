@@ -127,7 +127,7 @@ function runBackend() {
 
 /* ---------------- 前端：Vitest --shard 原生分片 ---------------- */
 function findFrontendTests() {
-  return walk('frontend', (f) => /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/.test(f));
+  return walk('project/frontend', (f) => /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/.test(f));
 }
 function runFrontend() {
   if (!frontendPresent) return;
@@ -137,7 +137,7 @@ function runFrontend() {
   planned.baselineFiles += cls.base;
   planned.incrementalFiles += cls.inc;
 
-  const pkgPath = path.join('frontend', 'package.json');
+  const pkgPath = path.join('project', 'frontend', 'package.json');
   let pkg = null;
   try { pkg = JSON.parse(readFileSync(pkgPath, 'utf8')); } catch { /* ignore */ }
   if (!pkg || !pkg.scripts || !pkg.scripts['test:unit']) {
@@ -150,11 +150,11 @@ function runFrontend() {
   }
   const isWin = process.platform === 'win32';
   const npm = isWin ? 'npm.cmd' : 'npm';
-  if (!existsSync(path.join('frontend', 'node_modules'))) {
+  if (!existsSync(path.join('project', 'frontend', 'node_modules'))) {
     // 兜底：依赖缓存已由 deps job 恢复；若缺失则补装一次
-    const installArgs = existsSync(path.join('frontend', 'package-lock.json')) ? ['ci', '--no-audit', '--no-fund'] : ['install', '--no-audit', '--no-fund'];
+    const installArgs = existsSync(path.join('project', 'frontend', 'package-lock.json')) ? ['ci', '--no-audit', '--no-fund'] : ['install', '--no-audit', '--no-fund'];
     console.log(`[unit shard ${shard}/${total}] frontend node_modules 缺失，先执行 npm ${installArgs.join(' ')}`);
-    const inst = spawnSync(npm, installArgs, { cwd: 'frontend', stdio: 'inherit', env: process.env, shell: isWin });
+    const inst = spawnSync(npm, installArgs, { cwd: 'project/frontend', stdio: 'inherit', env: process.env, shell: isWin });
     if (inst.status !== 0) {
       failed = true;
       errors.push('frontend dependency install failed');
@@ -166,7 +166,7 @@ function runFrontend() {
   const xmlPath = toPosix(path.resolve(reportDir, `vitest-shard-${shard}.xml`));
   const args = ['run', 'test:unit', '--', '--run', `--shard=${shard}/${total}`, '--passWithNoTests', '--reporter=junit', `--outputFile=${xmlPath}`];
   console.log(`[unit shard ${shard}/${total}] frontend: ${npm} ${args.join(' ')}`);
-  const res = spawnSync(npm, args, { cwd: 'frontend', stdio: 'inherit', env: { ...process.env, CI: 'true' }, shell: isWin });
+  const res = spawnSync(npm, args, { cwd: 'project/frontend', stdio: 'inherit', env: { ...process.env, CI: 'true' }, shell: isWin });
   frontendStatus = res.status === 0 ? 'pass' : 'fail';
   if (res.status !== 0) {
     failed = true;

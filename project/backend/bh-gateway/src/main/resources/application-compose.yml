@@ -1,0 +1,57 @@
+# bh-gateway compose profile：nacos 注册 + 服务名直连路由（R-017：lb:// 订阅空未修，Docker DNS 直连）
+spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: nacos:8848
+        ip: ${NACOS_DISCOVERY_IP:}   # compose 内注册真实容器 IP（lb:// 必需；空值=自动探测）
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: iam-health
+              uri: lb://bh-iam
+              predicates: [ "Path=/api/v1/health/iam" ]
+              filters: [ "RewritePath=/api/v1/health/iam, /actuator/health" ]
+            - id: bounty-health
+              uri: lb://bh-bounty
+              predicates: [ "Path=/api/v1/health/bounty" ]
+              filters: [ "RewritePath=/api/v1/health/bounty, /actuator/health" ]
+            - id: trade-health
+              uri: lb://bh-trade
+              predicates: [ "Path=/api/v1/health/trade" ]
+              filters: [ "RewritePath=/api/v1/health/trade, /actuator/health" ]
+            - id: support-health
+              uri: lb://bh-support
+              predicates: [ "Path=/api/v1/health/support" ]
+              filters: [ "RewritePath=/api/v1/health/support, /actuator/health" ]
+            # —— 接口文档路由（springdoc 仅 local/demo 开启，ARCHITECTURE §11）——
+            - id: iam-docs
+              uri: lb://bh-iam
+              predicates: [ "Path=/docs/iam/**" ]
+              filters: [ "RewritePath=/docs/iam/(?<segment>.*), /${segment}" ]
+            - id: bounty-docs
+              uri: lb://bh-bounty
+              predicates: [ "Path=/docs/bounty/**" ]
+              filters: [ "RewritePath=/docs/bounty/(?<segment>.*), /${segment}" ]
+            - id: trade-docs
+              uri: lb://bh-trade
+              predicates: [ "Path=/docs/trade/**" ]
+              filters: [ "RewritePath=/docs/trade/(?<segment>.*), /${segment}" ]
+            - id: support-docs
+              uri: lb://bh-support
+              predicates: [ "Path=/docs/support/**" ]
+              filters: [ "RewritePath=/docs/support/(?<segment>.*), /${segment}" ]
+            - id: iam
+              uri: lb://bh-iam
+              predicates: [ "Path=/api/v1/auth/**, /api/v1/users/**, /api/v1/skill-tags/**, /api/v1/admin/users/**, /api/v1/admin/overview/**" ]
+            - id: bounty
+              uri: lb://bh-bounty
+              predicates: [ "Path=/api/v1/bounties/**, /api/v1/categories/**, /api/v1/applications/**, /api/v1/admin/categories/**, /api/v1/admin/jobs/bounty-scan/**" ]
+            - id: trade
+              uri: lb://bh-trade
+              predicates: [ "Path=/api/v1/attachments/**, /api/v1/deliveries/**, /api/v1/disputes/**, /api/v1/admin/jobs/attachment-cleanup/**" ]
+            - id: support
+              uri: lb://bh-support
+              predicates: [ "Path=/api/v1/wallet/**, /api/v1/notifications/**, /api/v1/reputation/**, /api/v1/leaderboard/**, /api/v1/admin/jobs/outbox-redispatch/**" ]

@@ -1,0 +1,173 @@
+# BountyHub 全栈编排（T-103）：10 服务；仅 gateway/frontend 暴露宿主端口（ARCHITECTURE §13）
+# 敏感项走同目录 .env（.env.example 为占位模板，.env 不入库）
+name: bountyhub
+
+services:
+  # ---------- 基础设施 ----------
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请设置 MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - bh_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    volumes:
+      - bh_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4.4-management
+    volumes:
+      - bh_rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  nacos:
+    image: nacos/nacos-server:v3.3.1
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      NACOS_AUTH_ADMIN_ENABLE: "false"   # 演示环境放开 admin API（实例/服务查询验证用）
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:?请设置 NACOS_AUTH_TOKEN（base64 32B）}
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:-serverIdentity}
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:-bh-dev-security}
+    volumes:
+      - bh_nacos:/home/nacos/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8848/nacos/actuator/health || curl -sf http://localhost:8848/nacos/"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # ---------- 后端（仅 gateway 暴露 8080；bh_uploads 只挂 bh-trade） ----------
+  bh-gateway:
+    build:
+      context: ../project/backend
+      dockerfile: Dockerfile
+      args: { SERVICE: bh-gateway }
+    environment: { SPRING_PROFILES_ACTIVE: "local,compose" }
+    ports: ["8080:8080"]
+    depends_on:
+      nacos: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  bh-iam:
+    build:
+      context: ../project/backend
+      dockerfile: Dockerfile
+      args: { SERVICE: bh-iam }
+    environment:
+      SPRING_PROFILES_ACTIVE: "local,compose"
+      # swagger-ui 经网关 /docs/iam 前缀访问时的 config 定位（本地直连 :808x 无需此配置）
+      SPRINGDOC_SWAGGER_UI_CONFIG_URL: "/docs/iam/v3/api-docs/swagger-config"
+      SPRINGDOC_SWAGGER_UI_URL: "/docs/iam/v3/api-docs"
+    depends_on:
+      nacos: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8081'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  bh-bounty:
+    build:
+      context: ../project/backend
+      dockerfile: Dockerfile
+      args: { SERVICE: bh-bounty }
+    environment:
+      SPRING_PROFILES_ACTIVE: "local,compose"
+      # swagger-ui 经网关 /docs/bounty 前缀访问时的 config 定位（本地直连 :808x 无需此配置）
+      SPRINGDOC_SWAGGER_UI_CONFIG_URL: "/docs/bounty/v3/api-docs/swagger-config"
+      SPRINGDOC_SWAGGER_UI_URL: "/docs/bounty/v3/api-docs"
+    depends_on:
+      nacos: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8082'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  bh-trade:
+    build:
+      context: ../project/backend
+      dockerfile: Dockerfile
+      args: { SERVICE: bh-trade }
+    environment:
+      SPRING_PROFILES_ACTIVE: "local,compose"
+      # swagger-ui 经网关 /docs/trade 前缀访问时的 config 定位（本地直连 :808x 无需此配置）
+      SPRINGDOC_SWAGGER_UI_CONFIG_URL: "/docs/trade/v3/api-docs/swagger-config"
+      SPRINGDOC_SWAGGER_UI_URL: "/docs/trade/v3/api-docs"
+    volumes:
+      - bh_uploads:/data/uploads
+    depends_on:
+      nacos: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8083'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  bh-support:
+    build:
+      context: ../project/backend
+      dockerfile: Dockerfile
+      args: { SERVICE: bh-support }
+    environment:
+      SPRING_PROFILES_ACTIVE: "local,compose"
+      # swagger-ui 经网关 /docs/support 前缀访问时的 config 定位（本地直连 :808x 无需此配置）
+      SPRINGDOC_SWAGGER_UI_CONFIG_URL: "/docs/support/v3/api-docs/swagger-config"
+      SPRINGDOC_SWAGGER_UI_URL: "/docs/support/v3/api-docs"
+    depends_on:
+      nacos: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8084'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # ---------- 前端（唯一对外 80） ----------
+  frontend:
+    build:
+      context: ../project/frontend
+      dockerfile: Dockerfile
+    ports: ["80:80"]
+    volumes:
+      - ../deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      bh-gateway: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost/ -o /dev/null || wget -qO /dev/null http://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  bh_mysql:
+  bh_redis:
+  bh_rabbitmq:
+  bh_nacos:
+  bh_uploads:

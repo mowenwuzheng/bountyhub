@@ -30,6 +30,23 @@ spring:
               uri: http://localhost:8084
               predicates: [ "Path=/api/v1/health/support" ]
               filters: [ "RewritePath=/api/v1/health/support, /actuator/health" ]
+            # —— 接口文档路由（springdoc 仅 local/demo 开启，ARCHITECTURE §11）——
+            - id: iam-docs
+              uri: http://localhost:8081
+              predicates: [ "Path=/docs/iam/**" ]
+              filters: [ "RewritePath=/docs/iam/(?<segment>.*), /${segment}" ]
+            - id: bounty-docs
+              uri: http://localhost:8082
+              predicates: [ "Path=/docs/bounty/**" ]
+              filters: [ "RewritePath=/docs/bounty/(?<segment>.*), /${segment}" ]
+            - id: trade-docs
+              uri: http://localhost:8083
+              predicates: [ "Path=/docs/trade/**" ]
+              filters: [ "RewritePath=/docs/trade/(?<segment>.*), /${segment}" ]
+            - id: support-docs
+              uri: http://localhost:8084
+              predicates: [ "Path=/docs/support/**" ]
+              filters: [ "RewritePath=/docs/support/(?<segment>.*), /${segment}" ]
             # —— 业务路由（前缀按 ARCHITECTURE §1.1；正式路由表与 JWT 校验随 T-162 复核）——
             - id: iam
               uri: http://localhost:8081

@@ -140,21 +140,21 @@ jobs:
         if: needs.changes.outputs.frontend_present == 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: frontend/node_modules
+          path: project/frontend/node_modules
           key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
       - name: 前端依赖：命中则复用缓存，未命中则重新下载全部依赖
         if: needs.changes.outputs.frontend_present == 'true'
         shell: bash
         run: |
           if [ "${{ steps.cache-frontend.outputs.cache-hit }}" = "true" ]; then
-            echo "✅ 前端依赖未变化：已从缓存恢复 frontend/node_modules（跳过 npm ci）" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "✅ 前端依赖未变化：已从缓存恢复 project/frontend/node_modules（跳过 npm ci）" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "🔄 前端依赖有变化（或首次运行）：重新下载全部前端依赖" | tee -a "$GITHUB_STEP_SUMMARY"
-            cd frontend
+            cd project/frontend
             if [ -f package-lock.json ]; then
               npm ci --no-audit --no-fund
             else
-              echo "::warning::frontend/package-lock.json 不存在，临时退化为 npm install；提交锁文件后恢复 npm ci"
+              echo "::warning::project/frontend/package-lock.json 不存在，临时退化为 npm install；提交锁文件后恢复 npm ci"
               npm install --no-audit --no-fund
             fi
           fi
@@ -162,7 +162,7 @@ jobs:
         if: needs.changes.outputs.frontend_present == 'true' && steps.cache-frontend.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: frontend/node_modules
+          path: project/frontend/node_modules
           key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
 
       # ---------- E2E 独立依赖（若 tests/e2e 有 package.json） ----------
@@ -171,24 +171,24 @@ jobs:
         if: needs.changes.outputs.e2e_pkg == 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: tests/e2e/node_modules
+          path: project/tests/e2e/node_modules
           key: deps-e2e-${{ runner.os }}-${{ needs.changes.outputs.e2e_hash }}
       - name: E2E 依赖：命中则复用缓存，未命中则重新下载
         if: needs.changes.outputs.e2e_pkg == 'true'
         shell: bash
         run: |
           if [ "${{ steps.cache-e2e.outputs.cache-hit }}" = "true" ]; then
-            echo "✅ E2E 依赖未变化：已从缓存恢复 tests/e2e/node_modules" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "✅ E2E 依赖未变化：已从缓存恢复 project/tests/e2e/node_modules" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "🔄 E2E 依赖有变化（或首次运行）：重新下载全部 E2E 依赖" | tee -a "$GITHUB_STEP_SUMMARY"
-            cd tests/e2e
+            cd project/tests/e2e
             if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
           fi
       - name: 保存 E2E 依赖缓存
         if: needs.changes.outputs.e2e_pkg == 'true' && steps.cache-e2e.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: tests/e2e/node_modules
+          path: project/tests/e2e/node_modules
           key: deps-e2e-${{ runner.os }}-${{ needs.changes.outputs.e2e_hash }}
 
   static:
@@ -221,7 +221,7 @@ jobs:
         if: needs.changes.outputs.frontend_present == 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: frontend/node_modules
+          path: project/frontend/node_modules
           key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
       - name: 后端编译（不跑测试）
         if: needs.changes.outputs.backend_present == 'true'
@@ -232,7 +232,7 @@ jobs:
           "$MVN" -B -ntp -DskipTests compile
       - name: 前端 lint / 格式 / 类型 / 构建
         if: needs.changes.outputs.frontend_present == 'true'
-        working-directory: frontend
+        working-directory: project/frontend
         shell: bash
         run: |
           npm run --if-present lint
@@ -275,7 +275,7 @@ jobs:
         if: needs.changes.outputs.frontend_present == 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: frontend/node_modules
+          path: project/frontend/node_modules
           key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
       - name: 执行本分片单元测试（基线回归 + 增量）
         env:
@@ -361,13 +361,13 @@ jobs:
         if: needs.changes.outputs.frontend_present == 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: frontend/node_modules
+          path: project/frontend/node_modules
           key: deps-frontend-${{ runner.os }}-${{ needs.changes.outputs.frontend_hash }}
       - name: 恢复 E2E 依赖缓存
         if: needs.changes.outputs.e2e_pkg == 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: tests/e2e/node_modules
+          path: project/tests/e2e/node_modules
           key: deps-e2e-${{ runner.os }}-${{ needs.changes.outputs.e2e_hash }}
       - name: 恢复 Playwright 浏览器缓存
         id: cache-playwright
@@ -382,7 +382,7 @@ jobs:
             echo "✅ Playwright 浏览器缓存命中，跳过下载" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "🔄 Playwright 浏览器缓存未命中：安装 chromium 与系统依赖" | tee -a "$GITHUB_STEP_SUMMARY"
-            if [ -f tests/e2e/package.json ]; then cd tests/e2e; elif [ -f frontend/package.json ]; then cd frontend; fi
+            if [ -f tests/e2e/package.json ]; then cd project/tests/e2e; elif [ -f frontend/package.json ]; then cd project/frontend; fi
             npx --no-install playwright install --with-deps chromium || npx playwright install --with-deps chromium
           fi
       - name: 保存 Playwright 浏览器缓存

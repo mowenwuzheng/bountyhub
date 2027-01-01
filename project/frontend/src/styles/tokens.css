@@ -1,0 +1,50 @@
+:root {
+  /* 语义色（design-tokens.md §1）：主色 #2563EB，语义四色 + 浅底 */
+  --bh-color-primary: #2563eb;
+  --bh-color-primary-light: #dbeafe;
+  --bh-color-success: #16a34a;
+  --bh-color-success-light: #dcfce7;
+  --bh-color-warning: #d97706;
+  --bh-color-warning-light: #fef3c7;
+  --bh-color-danger: #dc2626;
+  --bh-color-danger-light: #fee2e2;
+  --bh-color-info: #64748b;
+  --bh-color-info-light: #f1f5f9;
+
+  /* 中性色 */
+  --bh-text-primary: #1e293b;
+  --bh-text-secondary: #64748b;
+  --bh-text-placeholder: #94a3b8;
+  --bh-border: #e2e8f0;
+  --bh-bg-page: #f8fafc;
+  --bh-bg-card: #ffffff;
+
+  /* 字号层级 */
+  --bh-font-size-h1: 24px;
+  --bh-font-size-h2: 20px;
+  --bh-font-size-h3: 16px;
+  --bh-font-size-body: 14px;
+  --bh-font-size-small: 12px;
+  --bh-font-size-metric: 28px;
+
+  /* 间距 / 圆角 / 阴影 */
+  --bh-space-xs: 4px;
+  --bh-space-sm: 8px;
+  --bh-space-md: 16px;
+  --bh-space-lg: 24px;
+  --bh-space-xl: 32px;
+  --bh-radius-sm: 4px;
+  --bh-radius-md: 8px;
+  --bh-radius-lg: 12px;
+  --bh-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --bh-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+/* Element Plus 主色对齐（design-tokens §4） */
+:root {
+  --el-color-primary: var(--bh-color-primary);
+  --el-color-success: var(--bh-color-success);
+  --el-color-warning: var(--bh-color-warning);
+  --el-color-danger: var(--bh-color-danger);
+  --el-color-info: var(--bh-color-info);
+}

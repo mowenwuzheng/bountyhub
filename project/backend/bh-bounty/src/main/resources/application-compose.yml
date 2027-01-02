@@ -1,6 +1,11 @@
 # bh-bounty compose profile：容器网络内地址（SPRING_PROFILES_ACTIVE=local,compose，后位覆盖 local）
 # 数据源接入随业务卡（T-110+）：jdbc:mysql://mysql:3306/bh_xxx?createDatabaseIfNotExist=true&serverTimezone=UTC
 spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/bh_bounty?createDatabaseIfNotExist=true&serverTimezone=UTC&forceConnectionTimeZoneToSession=true
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
   cloud:
     nacos:
       discovery:

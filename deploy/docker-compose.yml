@@ -78,6 +78,7 @@ services:
       args: { SERVICE: bh-iam }
     environment:
       SPRING_PROFILES_ACTIVE: "local,compose"
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       # swagger-ui 经网关 /docs/iam 前缀访问时的 config 定位（本地直连 :808x 无需此配置）
       SPRINGDOC_SWAGGER_UI_CONFIG_URL: "/docs/iam/v3/api-docs/swagger-config"
       SPRINGDOC_SWAGGER_UI_URL: "/docs/iam/v3/api-docs"
@@ -97,6 +98,7 @@ services:
       args: { SERVICE: bh-bounty }
     environment:
       SPRING_PROFILES_ACTIVE: "local,compose"
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       # swagger-ui 经网关 /docs/bounty 前缀访问时的 config 定位（本地直连 :808x 无需此配置）
       SPRINGDOC_SWAGGER_UI_CONFIG_URL: "/docs/bounty/v3/api-docs/swagger-config"
       SPRINGDOC_SWAGGER_UI_URL: "/docs/bounty/v3/api-docs"
@@ -116,6 +118,7 @@ services:
       args: { SERVICE: bh-trade }
     environment:
       SPRING_PROFILES_ACTIVE: "local,compose"
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       # swagger-ui 经网关 /docs/trade 前缀访问时的 config 定位（本地直连 :808x 无需此配置）
       SPRINGDOC_SWAGGER_UI_CONFIG_URL: "/docs/trade/v3/api-docs/swagger-config"
       SPRINGDOC_SWAGGER_UI_URL: "/docs/trade/v3/api-docs"
@@ -137,6 +140,7 @@ services:
       args: { SERVICE: bh-support }
     environment:
       SPRING_PROFILES_ACTIVE: "local,compose"
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       # swagger-ui 经网关 /docs/support 前缀访问时的 config 定位（本地直连 :808x 无需此配置）
       SPRINGDOC_SWAGGER_UI_CONFIG_URL: "/docs/support/v3/api-docs/swagger-config"
       SPRINGDOC_SWAGGER_UI_URL: "/docs/support/v3/api-docs"

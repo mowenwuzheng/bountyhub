@@ -33,9 +33,11 @@ class SharedKernelRulesTest {
 
     @Test
     void shared_should_not_import_framework_beyond_allowed() {
-        // shared 允许 Spring Web/Validation/Boot 与 slf4j；不允许引入 MyBatis/消息/缓存等业务中间件
+        // shared 允许 Spring Web/Validation/Boot 与 slf4j；MyBatis 仅放行 event 包（基线 §2.2：Outbox PO/Mapper 在 bh-common.event）
+        // 其余业务中间件（Redis/AMQP/Sentinel）仍全量禁止
         ArchRule rule = noClasses()
                 .that().resideInAPackage("com.bountyhub.shared..")
+                .and().resideOutsideOfPackage("com.bountyhub.shared.event..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "com.baomidou..",
                         "org.apache.ibatis..",

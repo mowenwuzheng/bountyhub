@@ -3,6 +3,15 @@ server:
   port: 8081
 
 spring:
+  datasource:
+    # 本地默认库（ADR-0010 UTC 口径）；口令经环境变量注入，默认为本机开发口令
+    url: jdbc:mysql://localhost:3306/bh_iam?createDatabaseIfNotExist=true&serverTimezone=UTC&forceConnectionTimeZoneToSession=true
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:mowen}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
   cloud:
     nacos:
       discovery:
